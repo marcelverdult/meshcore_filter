@@ -1,5 +1,6 @@
 #include "MyMesh.h"
 #include <algorithm>
+#include <helpers/chfilter/ChannelFilterNode.h>
 
 /* ------------------------------ Config -------------------------------- */
 
@@ -456,6 +457,8 @@ bool MyMesh::allowPacketForward(const mesh::Packet *packet) {
       return false;
     }
   }
+  // channel filter, the last check: the hash byte first, the MAC only for a channel on the list
+  if (chfilter_node::dropsPacket(packet)) return false;
   return true;
 }
 
@@ -946,6 +949,7 @@ MyMesh::MyMesh(mesh::MainBoard &board, mesh::Radio &radio, mesh::MillisecondCloc
 void MyMesh::begin(FILESYSTEM *fs) {
   mesh::Mesh::begin();
   _fs = fs;
+  chfilter_node::begin(_fs);   // /chfilter, or the factory list; never keeps the node from starting
   // load persisted prefs
   _cli.loadPrefs(_fs);
   acl.load(_fs, self_id);
@@ -1194,6 +1198,7 @@ void MyMesh::clearStats() {
   radio_driver.resetStats();
   resetStats();
   ((SimpleMeshTables *)getTables())->resetStats();
+  chfilter_node::clearStats();
 }
 
 void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply) {
@@ -1282,6 +1287,8 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
       sendNodeDiscoverReq();
       strcpy(reply, "OK - Discover sent");
     }
+  } else if (chfilter_node::command(_fs, command, reply)) {
+    // channel filter: filter channel add|del|list, set filter on|off, get filter (answered in reply)
   } else{
     _cli.handleCommand(sender_timestamp, command, reply);  // common CLI commands
   }
