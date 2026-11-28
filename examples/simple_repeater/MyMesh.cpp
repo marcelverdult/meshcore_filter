@@ -949,6 +949,10 @@ MyMesh::MyMesh(mesh::MainBoard &board, mesh::Radio &radio, mesh::MillisecondCloc
 void MyMesh::begin(FILESYSTEM *fs) {
   mesh::Mesh::begin();
   _fs = fs;
+  // Factory limits under the prefs file: a value in the file wins, a key the file does not have keeps this default
+  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_REQ, 5);
+  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_RESPONSE, 5);
+  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_ANON_REQ, 5);
   chfilter_node::begin(_fs);   // /chfilter, or the factory list; never keeps the node from starting
   // load persisted prefs
   _cli.loadPrefs(_fs);
