@@ -773,6 +773,49 @@ The public channel cannot be filtered.
 it and ends the factory list. A damaged file switches the filter off and leaves the file as it is; `get filter` names
 the fault and `set filter on` replaces it with the factory list. `clear stats` resets the per entry counters.
 
+**Note:** `set filter on|off` is one switch for the channel filter and the hop filter below. `get filter` prints the
+state of both, eg. `filter on, 5 of 8 entries, factory list; hop filter on, 0 of 8 entries`.
+
+---
+
+#### Hop filter
+A repeater keeps a list of up to 8 neighbour repeaters whose floods it does not take in. A flood packet is dropped
+when the last entry of its path, the repeater the packet was heard from, matches an entry of the list. This is meant for
+repeaters that feed floods from another area into the local mesh (for example over an internet bridge): it has to be set
+on every repeater that hears such a bridge directly.
+
+The list holds the first 3 bytes of a repeater's public key. A packet carries 1, 2 or 3 bytes per path entry (the sender
+chooses), so only the first 1, 2 or 3 bytes of a list entry are compared. A 1 byte path entry therefore also matches
+another repeater that starts with the same byte; `filter hop add` warns about this when the repeater has heard such a
+neighbour. Flood packets only: direct routed packets and packets without a path entry (0 hops, sent by the listed repeater
+itself) are never filtered. The check runs before the packet is marked as seen, so the same packet is still accepted when
+it arrives over another path. A repeater on the list is dropped as a forwarder for local traffic too, not only for
+what it brings from outside.
+
+**Usage:**
+- `filter hop add <hex>`
+- `filter hop del <hex>`
+- `filter hop list [page]`
+
+**Parameters:**
+- `hex`: for `add` 6 to 64 hex characters (an even number): a whole public key or its first 3 bytes or more; only the
+  first 3 bytes are kept. For `del` 2 to 64 characters; a short prefix works when exactly one entry starts with it.
+- `page`: the list is printed in pages that fit one reply
+
+**Answers:**
+- `add`: `OK aabbcc blocked`, with a warning when another known neighbour starts with the same byte:
+  `OK aabbcc blocked, Warn - 1 other neighbour(s) share the first byte aa, e.g. aa1122`. The entry is stored in both cases.
+  Refused: fewer than 6 characters, not hex, the repeater's own key, an entry already in the list, a full list.
+- `del`: `OK deleted aabbcc`, or `Err - not in the list`, or `Err - 2 entries begin with this, give more bytes`
+- `list`: `page/pages`, then one line per entry: number, 3 byte prefix, and the packets dropped by path hash size
+  (1 byte / 2 byte / 3 byte), eg. `1 aabbcc 12/0/3`. `hop list empty` when there is none.
+
+**Default:** the filter is on and the list is empty, so nothing is dropped until an entry is added.
+
+**Note:** The list is stored in the file `/hopfilter` (with a CRC), written the same way as `/chfilter`. A damaged file
+switches the hop filter off and leaves the file as it is; `get filter` names the fault and `set filter on` replaces it
+with an empty list. The counters are reset by `clear stats` and at every start.
+
 ---
 
 ### ACL
