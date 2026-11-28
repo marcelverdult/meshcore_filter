@@ -713,6 +713,68 @@ adverts running, set an explicit value in the 60-240 range.
 
 ---
 
+#### Limit the number of hops per packet type
+**Usage:**
+- `get flood.max.type`
+- `set flood.max.type <type> <value>`
+
+**Parameters:**
+- `type`: packet type, by name or as a number `0`-`15`: `req` (0), `response` (1), `txt` (2), `ack` (3),
+  `advert` (4), `grptxt` (5), `grpdata` (6), `anonreq` (7), `path` (8), `trace` (9), `multipart` (10),
+  `control` (11), `raw` (15). `12`, `13` and `14` are not assigned; a number always works, so a
+  packet type added later can be limited without a firmware change.
+- `value`: Maximum flood hop count (0-64) for that packet type, or `off` to drop the limit again
+
+**Default:** this fork sets `req`, `response` and `anonreq` to 5 (`0:5,1:5,7:5`) on a new install, and on a node whose
+prefs file has no list yet. All other packet types follow `flood.max`. A list stored in the prefs file stays as it is,
+an empty one too.
+
+**Note:** The limits are stored as a list of exceptions (pref `f_max_pt`, eg. `6:4,9:3`), so a node only
+carries the types it actually limits. `get flood.max.type` prints the list, or `none`.
+
+**Note:** Every limit that applies is tested, so the strictest one wins, the same way `flood.max` and
+`flood.max.unscoped` have always worked together. `flood.max` stays the cap over all flood packets,
+`flood.max.unscoped` the limit for un-scoped floods, and `flood.max.advert` the limit for adverts; a
+`flood.max.type advert` entry joins the advert limit rather than replacing it.
+
+---
+
+#### Channel filter
+A repeater keeps a list of up to 8 hashtag channels (`#name`) that it does not forward, or forwards only up to a
+hop limit. A channel packet is recognised by its one byte channel hash and then by its 2 byte MAC, computed with the key
+the name gives (`SHA256("#name")` first 16 bytes, as the apps derive it). Nothing is decrypted. The filter only decides
+about forwarding: the packet is still received and marked as seen. It is the last check in the forwarding decision.
+The public channel cannot be filtered.
+
+**Usage:**
+- `filter channel add <#name> [hops <N>]`
+- `filter channel del <#name>`
+- `filter channel list [page]`
+- `set filter on|off`
+- `get filter`
+
+**Parameters:**
+- `#name`: channel name with the leading `#`, up to 31 characters in all, no spaces
+- `hops N`: forward the channel while the packet has made fewer than `N` hops (1-64). Without `hops` the channel is not
+  forwarded at all.
+- `page`: the list is printed in pages that fit one reply
+
+**Default:** the filter is on, with this factory list for a node that has no `/chfilter` file yet:
+
+| Channel | Rule |
+|---|---|
+| `#wardriving` | not forwarded |
+| `#bots` | forwarded up to 3 hops |
+| `#wetter` | forwarded up to 3 hops |
+| `#test` | forwarded up to 3 hops |
+| `#ping` | forwarded up to 3 hops |
+
+**Note:** The list is stored in the file `/chfilter` (with a CRC). The first change of the list or the switch writes
+it and ends the factory list. A damaged file switches the filter off and leaves the file as it is; `get filter` names
+the fault and `set filter on` replaces it with the factory list. `clear stats` resets the per entry counters.
+
+---
+
 ### ACL
 
 #### Add, update or remove permissions for a companion

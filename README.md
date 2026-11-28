@@ -1,3 +1,18 @@
+## About this fork (filter-1.18)
+
+This fork is stock MeshCore 1.18.0 (`repeater-v1.18.0`) with two repeater filters added to `examples/simple_repeater`.
+Everything else is unchanged.
+
+* Flood limit per packet type: `set flood.max.type <type> <hops|off>`, `get flood.max.type` (pref `f_max_pt`).
+  Factory value: `req`, `response` and `anonreq` forwarded up to 5 hops.
+* Channel filter: hashtag channels on a list of up to 8 are not forwarded, or only up to a hop limit. Commands:
+  `filter channel add <#name> [hops N]`, `filter channel del <#name>`, `filter channel list [page]`, `set filter on|off`,
+  `get filter`. The filter is on from the factory, with this list: `#wardriving` not forwarded; `#bots`, `#wetter`,
+  `#test`, `#ping` forwarded up to 3 hops. The public channel cannot be filtered.
+
+The commands are described in [docs/cli_commands.md](docs/cli_commands.md). The filter code is in `src/helpers/chfilter/`,
+the host tests are in `test/test_channel_filter*`, `test/test_flood_max_prefs` and `test/test_routing_policy`.
+
 ## About MeshCore
 
 MeshCore is a lightweight, portable C++ library that enables multi-hop packet routing for embedded projects using LoRa and other packet radios. It is designed for developers who want to create resilient, decentralized communication networks that work without the internet.
