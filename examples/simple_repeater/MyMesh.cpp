@@ -1,6 +1,7 @@
 #include "MyMesh.h"
 #include <algorithm>
 #include <helpers/chfilter/ChannelFilterNode.h>
+#include <helpers/hopfilter/HopFilterNode.h>
 
 /* ------------------------------ Config -------------------------------- */
 
@@ -430,6 +431,24 @@ void MyMesh::sendFloodReply(mesh::Packet* packet, unsigned long delay_millis, ui
       sendFlood(packet, delay_millis, path_hash_size);  // send un-scoped
       break;
   }
+}
+
+// Hop filter: a flood heard from a repeater on the list is not taken in. Runs before the packet is marked as seen.
+bool MyMesh::filterRecvFloodPacket(mesh::Packet* packet) {
+  return hopfilter_node::dropsPacket(packet);
+}
+
+// the known neighbours for the collision warning of "filter hop add": entries that were heard at least once
+bool MyMesh::neighbourKey(void* ctx, uint16_t i, const uint8_t** key) {
+#if MAX_NEIGHBOURS
+  MyMesh* self = (MyMesh*)ctx;
+  uint16_t n = 0;
+  for (int k = 0; k < MAX_NEIGHBOURS; k++) {
+    if (self->neighbours[k].heard_timestamp == 0) continue;
+    if (n++ == i) { *key = self->neighbours[k].id.pub_key; return true; }
+  }
+#endif
+  return false;
 }
 
 bool MyMesh::allowPacketForward(const mesh::Packet *packet) {
@@ -950,10 +969,9 @@ void MyMesh::begin(FILESYSTEM *fs) {
   mesh::Mesh::begin();
   _fs = fs;
   // Factory limits under the prefs file: a value in the file wins, a key the file does not have keeps this default
-  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_REQ, 5);
-  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_RESPONSE, 5);
-  mesh::setFloodMaxForType(_prefs.flood_max_types, sizeof(_prefs.flood_max_types), PAYLOAD_TYPE_ANON_REQ, 5);
+  mesh::applyFactoryFloodMaxTypes(_prefs.flood_max_types, sizeof(_prefs.flood_max_types));
   chfilter_node::begin(_fs);   // /chfilter, or the factory list; never keeps the node from starting
+  hopfilter_node::begin(_fs);  // /hopfilter, or filter on with an empty list; never keeps the node from starting
   // load persisted prefs
   _cli.loadPrefs(_fs);
   acl.load(_fs, self_id);
@@ -1203,6 +1221,7 @@ void MyMesh::clearStats() {
   resetStats();
   ((SimpleMeshTables *)getTables())->resetStats();
   chfilter_node::clearStats();
+  hopfilter_node::clearStats();
 }
 
 void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply) {
@@ -1291,8 +1310,11 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
       sendNodeDiscoverReq();
       strcpy(reply, "OK - Discover sent");
     }
+  } else if (hopfilter_node::command(_fs, command, reply, self_id.pub_key, neighbourKey, this)) {
+    // hop filter: filter hop add|del|list (answered in reply). "set filter on|off" is taken here too and answered below
   } else if (chfilter_node::command(_fs, command, reply)) {
     // channel filter: filter channel add|del|list, set filter on|off, get filter (answered in reply)
+    if (strncmp(command, "get filter", 10) == 0) hopfilter_node::appendSummary(reply, HPF_REPLY_MAX + 1);
   } else{
     _cli.handleCommand(sender_timestamp, command, reply);  // common CLI commands
   }

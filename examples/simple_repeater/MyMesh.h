@@ -126,6 +126,7 @@ class MyMesh : public mesh::Mesh, public CommonCLICallbacks {
 
   File openAppend(const char* fname);
   bool isLooped(const mesh::Packet* packet, const uint8_t max_counters[]);
+  static bool neighbourKey(void* ctx, uint16_t i, const uint8_t** key);   // hop filter: collision warning
 
 protected:
   float getAirtimeBudgetFactor() const override {
@@ -133,6 +134,7 @@ protected:
   }
 
   bool allowPacketForward(const mesh::Packet* packet) override;
+  bool filterRecvFloodPacket(mesh::Packet* packet) override;
   const char* getLogDateTime() override;
   void logRxRaw(float snr, float rssi, const uint8_t raw[], int len) override;
 

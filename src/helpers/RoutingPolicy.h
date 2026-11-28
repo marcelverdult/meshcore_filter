@@ -94,6 +94,16 @@ inline bool setFloodMaxForType(char* list, size_t cap, uint8_t payload_type, uin
   return floodMaxTypesFromTable(table, list, cap);
 }
 
+/**
+ * \brief  The factory limits of this fork: REQ, RESPONSE and ANON_REQ floods go on for 5 hops at most.
+ * The repeater sets them before it loads /prefs.json: a value in the file wins, a file without the key keeps them.
+ */
+inline void applyFactoryFloodMaxTypes(char* list, size_t cap) {
+  setFloodMaxForType(list, cap, PAYLOAD_TYPE_REQ, 5);
+  setFloodMaxForType(list, cap, PAYLOAD_TYPE_RESPONSE, 5);
+  setFloodMaxForType(list, cap, PAYLOAD_TYPE_ANON_REQ, 5);
+}
+
 // Error codes of parseFloodMaxTypeCmd
 #define FLOOD_MAX_CMD_OK            0
 #define FLOOD_MAX_CMD_BAD_TYPE    (-1)
