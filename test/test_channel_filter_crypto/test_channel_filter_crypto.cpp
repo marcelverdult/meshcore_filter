@@ -58,7 +58,7 @@ static void startFilter(Filter& f) {
   f.begin();
   bool changed = false;
   char reply[CHF_REPLY_MAX + 1];
-  for (const char* n : {"#wardriving", "#bots", "#wetter", "#test", "#ping"}) {   // a list without the factory entries
+  for (const char* n : {"#wardriving", "#bots", "#bot", "#wetter", "#test", "#ping"}) {   // a list without the factory entries
     char cmd[64];
     snprintf(cmd, sizeof(cmd), "filter channel del %s", n);
     ASSERT_TRUE(f.command(cmd, reply, &changed));
@@ -71,11 +71,11 @@ static void startFilter(Filter& f) {
 TEST(ChannelFilterRealCrypto, FactoryListWithTheRealCrypto) {
   Filter f;
   f.begin();
-  ASSERT_EQ(5, f.count());
-  static const struct { const char* name; uint8_t hops; unsigned hash; } want[5] = {
-    {"#wardriving", 0, 0x81}, {"#bots", 3, 0x44}, {"#wetter", 3, 0x62}, {"#test", 3, 0xd9}, {"#ping", 3, 0x28}};
+  ASSERT_EQ(6, f.count());
+  static const struct { const char* name; uint8_t hops; unsigned hash; } want[6] = {
+    {"#wardriving", 0, 0x81}, {"#bots", 3, 0x44}, {"#bot", 3, 0xca}, {"#wetter", 3, 0x62}, {"#test", 3, 0xd9}, {"#ping", 3, 0x28}};
   std::vector<uint8_t> plain(40, 0x5a);
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 6; i++) {
     SCOPED_TRACE(want[i].name);
     EXPECT_STREQ(want[i].name, f.entry(i).name);
     EXPECT_EQ(want[i].hops, f.entry(i).hops);
