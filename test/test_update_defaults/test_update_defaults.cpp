@@ -14,6 +14,8 @@
 // headers call is enough.
 struct FsStub { bool mkdir(const char*) { return true; } };
 #define FILESYSTEM FsStub
+// LocationProvider.h (via CommonCLI.h) calls millis() without including Arduino.h, the host mock supplies it.
+#include <Arduino.h>
 #include "helpers/CommonCLI.h"
 #include "helpers/chfilter/ChannelFilter.h"
 #include "helpers/hopfilter/HopFilter.h"

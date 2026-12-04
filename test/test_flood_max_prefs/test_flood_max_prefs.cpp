@@ -14,6 +14,8 @@
 // headers call is enough.
 struct FsStub { bool mkdir(const char*) { return true; } };
 #define FILESYSTEM FsStub
+// LocationProvider.h (via CommonCLI.h) calls millis() without including Arduino.h, the host mock supplies it.
+#include <Arduino.h>
 #include "helpers/CommonCLI.h"
 
 // CommonRadioPrefs.cpp is not in the native build (it includes the platform's target.h), and the radio
