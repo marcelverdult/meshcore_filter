@@ -1,62 +1,73 @@
 ## About this fork
 
-This fork is MeshCore `repeater-v1.18.0` (commit `81dbae59`) with changes to the repeater (`examples/simple_repeater`)
+This fork is MeshCore `repeater-v1.19.0` (commit `a2921870`) with changes to the repeater (`examples/simple_repeater`)
 only. The Companion, the Room Server, the radio code and the protocol are unchanged, and `ver` still prints
-`v1.18.0 (Build: 15 Oct 2026)`, the same text as stock. A repeater of this fork talks to stock repeaters like any other
+`v1.19.0 (Build: 3 Dec 2026)`, the same text as stock. A repeater of this fork talks to stock repeaters like any other
 stock node: no packet type, field or frame is added.
 
 ### What differs from stock
 
 | Change | What it does |
 |---|---|
-| Channel filter | A repeater does not forward flood packets of hashtag channels on a list of up to 8, or forwards them only up to a hop limit. |
-| Hop filter | A repeater drops flood packets whose last path entry is a listed repeater (up to 8). Meant for repeaters that feed floods from another area into the local mesh. |
+| Channel filter | A repeater does not forward flood packets of hashtag channels on a list of up to 16, or forwards them only up to a hop limit. |
+| Hop filter | A repeater drops flood packets that a rule on a list of up to 8 hits. A rule is one repeater or two repeaters in a row, anchored at the end, at the start or anywhere in the path of the packet. Meant for repeaters that feed floods from another area into the local mesh. |
+| Path1 filter | A repeater does not forward flood packets with 1 byte path hashes, but still processes them itself. Off at the factory. |
 | `flood.max.type` | A hop limit per packet type, next to the stock `flood.max`, `flood.max.unscoped` and `flood.max.advert`. |
-| Factory values | `flood.max.type` starts with `req`, `response` and `anonreq` at 5 hops, the channel filter starts on with a list of 5 channels, the hop filter starts on with an empty list. |
-| CC310 fix | The workaround of [meshcore-dev/MeshCore PR 3849](https://github.com/meshcore-dev/MeshCore/pull/3849) (commit `7d9508c1`, cherry-picked from `ab7b5d87`): on nRF52 boards with the CC310 crypto unit, a mutex can stay locked after a failed signature check. `src/Identity.cpp` unlocks it. |
+| Factory values | `flood.max.type` starts with `req`, `response` and `anonreq` at 5 hops, the channel filter starts on with a list of 6 channels, the hop filter starts on with an empty list, the path1 filter starts off. |
+| CC310 fix | The workaround of [meshcore-dev/MeshCore PR 3849](https://github.com/meshcore-dev/MeshCore/pull/3849) (commit `7d9508c1`, cherry-picked from `ab7b5d87`): on nRF52 boards with the CC310 crypto unit, a mutex can stay locked after a failed signature check. `src/Identity.cpp` unlocks it. Stock 1.19.0 has this fix as well (merged with the 1.19.0 update). |
 
-Everything else behaves as in stock 1.18.0, including every other default value.
+Everything else behaves as in stock 1.19.0, including every other default value.
 
 ### Factory values, stock against this fork
 
 Only values that differ are listed. All other stock values stay.
 
-| Setting | Stock 1.18.0 | This fork |
+| Setting | Stock 1.19.0 | This fork |
 |---|---|---|
 | `flood.max.type` (pref `f_max_pt`) | command does not exist | `req:5 response:5 anonreq:5` (stored as `0:5,1:5,7:5`) |
-| Channel filter (`set filter`, file `/chfilter`) | does not exist | on; `#wardriving` not forwarded, `#bots`, `#wetter`, `#test`, `#ping` forwarded up to 3 hops |
+| Channel filter (`set filter`, file `/chfilter`) | does not exist | on; `#wardriving` not forwarded, `#bots`, `#bot`, `#wetter`, `#test`, `#ping` forwarded up to 3 hops |
 | Hop filter (file `/hopfilter`) | does not exist | on, list empty (drops nothing) |
+| Path1 filter (file `/pathfilter`) | does not exist | off |
 
 ### Updating an existing repeater
 
-A repeater that runs stock 1.18.0 and gets this firmware keeps its own settings and gains the factory values above:
+A repeater that runs stock 1.19.0 (or 1.18.0) and gets this firmware keeps its own settings and gains the factory values above:
 
 * The stock `/prefs.json` has no key `f_max_pt`, so the factory limits `0:5,1:5,7:5` apply. Name, radio, `flood.max`,
   `flood.max.unscoped`, `flood.max.advert`, `tx` and every other stored value stay as they are.
-* There is no `/chfilter` and no `/hopfilter` yet, so the channel filter starts with its factory list and the hop filter
-  starts empty. The files are written with the first change of a list or of the switch.
+* There is no `/chfilter`, `/hopfilter` or `/pathfilter` yet, so the channel filter starts with its factory list, the hop
+  filter starts empty and the path1 filter starts off. The files are written with the first change of a list or of a switch.
 * Exception: a `/prefs.json` that already has the key `f_max_pt` keeps it, also when it is empty (`set flood.max.type <type> off`
   for every type leaves an empty list, and it stays empty).
 
-The host test `test/test_update_defaults` runs this boot sequence on a stock 1.18.0 prefs file. On a Heltec V3 the update
-was checked on hardware: stock 1.18.0 with `flood.max` 20, `flood.max.advert` 9 and a changed name, then this firmware
-flashed over it. Afterwards `get flood.max` printed `> 20`, `get name` the changed name, `get radio` and `get tx` the
-old values, and:
+A repeater that runs an earlier build of this fork (based on 1.18.0) keeps its filter files: `/chfilter` with up to 8
+entries and `/hopfilter` with rules of the old format (one repeater, no anchor, read as `end` rules) load unchanged, and the
+factory list change (`#bot` added) only applies to a node that has no `/chfilter` yet.
+
+The host test `test/test_update_defaults` runs this boot sequence on a stock 1.18.0 prefs file, and the file tests of
+`test/test_channel_filter` and `test/test_hop_filter` load files of the 1.18.0 based builds. The update from stock 1.18.0 was
+checked on hardware with the 1.18.0 based build on a Heltec V3 (stock 1.18.0 with `flood.max` 20, `flood.max.advert` 9
+and a changed name, then the fork flashed over it: `get flood.max` printed `> 20`, `get name` the changed name, `get radio`
+and `get tx` the old values). The 1.19.0 based build has not been flashed to a device yet.
 
 ```
 > get flood.max.type
 > req:5 response:5 anonreq:5
 > get filter
-filter on, 5 of 8 entries, factory list; hop filter on, 0 of 8 entries
+filter on, 6 of 16 entries, factory list; hop filter on, 0 of 8 entries; path1 off
 ```
 
 ### Going back to stock
 
-Flashing stock 1.18.0 over this firmware works without erasing anything. Stock does not know the files `/chfilter` and
-`/hopfilter` (no code in stock opens them), so they stay on the flash unread. Stock reads `/prefs.json` with the key
-`f_max_pt` in it and skips the key. Checked on a Heltec V3: after stock 1.18.0 was flashed over this firmware, `ver`,
+Flashing stock over this firmware works without erasing anything. Stock does not know the files `/chfilter`, `/hopfilter`
+and `/pathfilter` (no code in stock opens them), so they stay on the flash unread. Stock reads `/prefs.json` with the key
+`f_max_pt` in it and skips the key. Checked on a Heltec V3 with stock 1.18.0 flashed over the 1.18.0 based build: `ver`,
 `get name`, `get flood.max`, `get flood.max.advert`, `get radio` and `get tx` printed the values that were set, and
 `get filter` printed `??: filter`. The `erase` command removes the files with the rest of the file system.
+
+Going back to an earlier build of this fork that holds only 8 channels is different: a `/chfilter` with more than 8
+entries is a damaged file for that build, so its channel filter starts off (the repeater starts anyway), and a
+`/hopfilter` with an anchor or a run of two repeaters switches its hop filter off the same way. `set filter on` repairs both.
 
 ### New commands
 
@@ -87,9 +98,10 @@ The channel is recognised by its hash byte and the 2 byte MAC with the key `SHA2
 1/1
 1 #wardriving 81 drop 0/0
 2 #bots 44 hops3 0/0
-3 #wetter 62 hops3 0/0
-4 #test d9 hops3 0/0
-5 #ping 28 hops3 0/0
+3 #bot ca hops3 0/0
+4 #wetter 62 hops3 0/0
+5 #test d9 hops3 0/0
+6 #ping 28 hops3 0/0
 > filter channel add #claudetest hops 2
 OK #claudetest hash 2d fp 70 hops2
 > filter channel del #claudetest
@@ -98,39 +110,67 @@ OK deleted #claudetest
 
 A list line is: number, name, channel hash, rule, packets seen / packets dropped.
 
-**`filter hop add <hex>`**, **`filter hop del <hex>`**, **`filter hop list [page]`**
+**`filter hop add [start|end|path] <hexA>[,<hexB>]`**, **`filter hop del [start|end|path] <hexA>[,<hexB>]`**, **`filter hop list [page]`**
 
-`add` takes 6 to 64 hex characters (an even number): a whole public key or its first 3 bytes or more. Only the first
-3 bytes are kept. `del` takes 2 to 64 characters; a short prefix works when exactly one entry starts with it. A flood packet
-is dropped when its last path entry matches the first 1, 2 or 3 bytes of a listed entry (the sender of the packet chooses
-the path hash size). Direct packets and packets with no path entry are never filtered. Refused: fewer than 6 characters,
-not hex, the repeater's own key, a duplicate, a full list. When another repeater this node has heard starts with the same
-first byte, `add` stores the entry and adds a warning.
+A rule is one repeater `A`, or two repeaters `A,B` in a row (`A` nearer to the sender), and an anchor: `end` (the default:
+the last path entry is `A`, or the last two are `A,B`), `start` (the first entry is `A`, or the first two are `A,B`) or
+`path` (`A,B` directly behind each other anywhere in the path, two repeaters only). Each repeater is 6 to 64 hex characters
+(an even number): a whole public key or its first 3 bytes or more; only the first 3 bytes are kept. Two repeaters are
+joined by a comma without a blank. `del` takes 2 to 64 characters per repeater; a short prefix works when exactly one rule
+matches, with the same anchor and number of repeaters. A flood packet is dropped when a rule hits its path; only the first
+1, 2 or 3 bytes of each prefix are compared, the sender of the packet chooses the path hash size. Direct packets and
+packets with no path entry are never filtered. Refused: fewer than 6 characters, not hex, the repeater's own key, both
+repeaters the same, `path` with one repeater, a duplicate, a full list. When another repeater this node has heard starts
+with the same first byte as `A` or `B`, `add` stores the rule and adds a warning.
+
+The last path entry is written by the neighbour that passed the packet on, so `end` with one repeater cannot be dodged by a
+sender. The earlier entries can be preset by the sender, so `start` and `path` rules can be dodged (details in
+[docs/hop_filter.md](docs/hop_filter.md)).
 
 ```
 > filter hop add 0102030405060708
-OK 010203 blocked
+OK 010203 blocked, no. 1
+> filter hop add path aabbcc,112233
+OK path:aabbcc,112233 blocked, no. 2
 > filter hop list
 1/1
-1 aabbcc 0/0/0
-2 010203 0/0/0
+1 010203 0/0/0
+2 path:aabbcc,112233 0/0/0
 > filter hop add e026c4
 Err - that is this repeater's own key
 > filter hop del 01
 OK deleted 010203
 ```
 
-A list line is: number, 3 byte prefix, packets dropped with a 1 byte / 2 byte / 3 byte path hash. The warning reads
-`OK aabbcc blocked, Warn - 1 other neighbour(s) share the first byte aa, e.g. aa1122` (seen in the host test, not yet on
-a node that had such a neighbour).
+A list line is: number, rule, packets dropped with a 1 byte / 2 byte / 3 byte path hash. A rule of the anchor `end` with one
+repeater is shown as the bare prefix, any other as `anchor:A[,B]`. The warning reads
+`OK aabbcc blocked, no. 1, Warn - 1 other neighbour(s) share the first byte aa, e.g. aa1122` (seen in the host test, not yet
+on a node that had such a neighbour).
+
+**`filter path1 [on|off]`**
+
+Switches the path1 filter. On, the repeater does not forward a flood packet with 1 byte path hashes, at any hop count, also
+one heard straight from its sender. It still processes the packet itself (adverts are learned, logins and requests to it are
+answered, ACKs and path replies arrive) and marks it as seen. Direct packets are not touched. It only acts while the main
+switch is on. Without a value the command prints the state and how many packets were not forwarded since the start. See
+[docs/path1_filter.md](docs/path1_filter.md).
+
+```
+> filter path1
+path1 filter off, 0 not forwarded
+> filter path1 on
+OK path1 filter on
+```
 
 **`set filter on|off`** and **`get filter`**
 
-One switch for both filters. `get filter` prints both states. `clear stats` resets the counters of both lists.
+The main switch. It is one switch for the channel filter and the hop filter, and the path1 filter only acts while it is on
+(the path1 filter keeps its own switch, `set filter on` never switches it on). `get filter` prints the state of all three.
+`clear stats` resets the counters of all lists.
 
 ```
 > get filter
-filter on, 5 of 8 entries, factory list; hop filter on, 2 of 8 entries
+filter on, 6 of 16 entries, factory list; hop filter on, 2 of 8 entries; path1 off
 > set filter off
 OK filter off
 ```
@@ -140,39 +180,43 @@ OK filter off
 | File | Content | Size |
 |---|---|---|
 | `/prefs.json` | stock prefs file, one added key `f_max_pt` | as stock |
-| `/chfilter` | channel list and switch, CRC-32 | at most 420 bytes |
-| `/hopfilter` | hop list and switch, CRC-32 | at most 76 bytes |
+| `/chfilter` | channel list and switch, CRC-32 | at most 828 bytes |
+| `/hopfilter` | hop rules and switch, CRC-32 | at most 76 bytes |
+| `/pathfilter` | path1 switch, CRC-32 | 12 bytes |
 
-Both filter files are written through a temporary file on nRF52 and STM32 (written, checked, renamed) and directly on
+The filter files are written through a temporary file on nRF52 and STM32 (written, checked, renamed) and directly on
 ESP32 and RP2040, the way `/prefs.json` is written there. A file that is damaged (length, magic, version, CRC, content)
 switches that filter off and is left as it is; the repeater starts anyway. `get filter` names the fault, and
-`set filter on` replaces the file with the factory list (channel filter) or an empty list (hop filter).
+`set filter on` replaces the file with the factory list (channel filter) or an empty list (hop filter); `filter path1 on`
+replaces the path1 file.
 
-Limits: 8 entries per list, channel names up to 31 characters, hops 1 to 64.
+Limits: 16 channels, 8 hop rules, channel names up to 31 characters, hops 1 to 64.
 
-Build size against stock 1.18.0 (`pio run -e <env>`, same toolchain, bytes from the PlatformIO report; the RAK figure
-includes the CC310 fix):
+Build size against stock 1.19.0 (`pio run -e <env>`, same toolchain, bytes from the PlatformIO report; stock is the tag
+`repeater-v1.19.0`, so both sides contain the CC310 fix):
 
 | Environment | Flash stock | Flash fork | Difference | RAM stock | RAM fork | Difference |
 |---|---|---|---|---|---|---|
-| `RAK_4631_repeater` | 443352 | 461664 | +18312 | 37248 | 38048 | +800 |
-| `Heltec_v3_repeater` | 1177093 | 1188973 | +11880 | 62520 | 63248 | +728 |
-| `wio-e5-mini_repeater` | 203552 | 213992 | +10440 | 17172 | 17900 | +728 |
-| `Xiao_rp2040_repeater` | 235108 | 244716 | +9608 | 24828 | 25556 | +728 |
+| `RAK_4631_repeater` | 477624 | 501728 | +24104 | 37944 | 39224 | +1280 |
+| `Heltec_v3_repeater` | 1187373 | 1202677 | +15304 | 63032 | 64240 | +1208 |
+| `wio-e5-mini_repeater` | 209420 | 222716 | +13296 | 17524 | 18732 | +1208 |
+| `Xiao_rp2040_repeater` | 274728 | 287136 | +12408 | 25184 | 26392 | +1208 |
 
-The `wio-e5-mini_repeater` image uses 93.3 % of its flash with the fork (88.7 % with stock).
+The `wio-e5-mini_repeater` image uses 97.1 % of its flash with the fork (91.3 % with stock): 6660 bytes are left.
 
 ### Building and testing
 
 ```
 pio run -e RAK_4631_repeater          # or any other repeater environment
 pio test -e native                    # host tests (googletest)
-pio test -e native_asan               # channel filter and hop filter tests with AddressSanitizer and UBSan
+pio test -e native_asan               # channel, hop and path1 filter tests with AddressSanitizer and UBSan
 pio test -e native_crypto             # channel filter with the real firmware crypto
 ```
 
-The filter code is in `src/helpers/chfilter/` and `src/helpers/hopfilter/`. The host tests are `test/test_channel_filter*`,
-`test/test_hop_filter`, `test/test_flood_max_prefs`, `test/test_routing_policy` and `test/test_update_defaults`.
+The filter code is in `src/helpers/chfilter/`, `src/helpers/hopfilter/` and `src/helpers/pathfilter/`. The host tests are
+`test/test_channel_filter*`, `test/test_hop_filter`, `test/test_path_filter*`, `test/test_flood_max_prefs`,
+`test/test_routing_policy` and `test/test_update_defaults`. The design of the filters is in
+[docs/hop_filter.md](docs/hop_filter.md) and [docs/path1_filter.md](docs/path1_filter.md) (German).
 
 ## About MeshCore
 

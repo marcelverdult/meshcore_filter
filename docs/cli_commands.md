@@ -796,7 +796,7 @@ carries the types it actually limits. `get flood.max.type` prints the list, or `
 ---
 
 #### Channel filter
-A repeater keeps a list of up to 8 hashtag channels (`#name`) that it does not forward, or forwards only up to a
+A repeater keeps a list of up to 16 hashtag channels (`#name`) that it does not forward, or forwards only up to a
 hop limit. A channel packet is recognised by its one byte channel hash and then by its 2 byte MAC, computed with the key
 the name gives (`SHA256("#name")` first 16 bytes, as the apps derive it). Nothing is decrypted. The filter only decides
 about forwarding: the packet is still received and marked as seen. It is the last check in the forwarding decision.
@@ -821,6 +821,7 @@ The public channel cannot be filtered.
 |---|---|
 | `#wardriving` | not forwarded |
 | `#bots` | forwarded up to 3 hops |
+| `#bot` | forwarded up to 3 hops |
 | `#wetter` | forwarded up to 3 hops |
 | `#test` | forwarded up to 3 hops |
 | `#ping` | forwarded up to 3 hops |
@@ -829,48 +830,102 @@ The public channel cannot be filtered.
 it and ends the factory list. A damaged file switches the filter off and leaves the file as it is; `get filter` names
 the fault and `set filter on` replaces it with the factory list. `clear stats` resets the per entry counters.
 
-**Note:** `set filter on|off` is one switch for the channel filter and the hop filter below. `get filter` prints the
-state of both, eg. `filter on, 5 of 8 entries, factory list; hop filter on, 0 of 8 entries`.
+**Note:** A file written by a build with 8 entries (stock 1.18.0 based builds of this fork) loads unchanged. A file with
+more than 8 entries is a damaged file for such a build, so a repeater that goes back to an 8 entry build with a longer list
+starts with the channel filter off.
+
+**Note:** `set filter on|off` is one switch for the channel filter, the hop filter and the path1 filter below (the path1
+filter has its own switch as well). `get filter` prints the state of all three, eg.
+`filter on, 6 of 16 entries, factory list; hop filter on, 0 of 8 entries; path1 off`.
 
 ---
 
 #### Hop filter
-A repeater keeps a list of up to 8 neighbour repeaters whose floods it does not take in. A flood packet is dropped
-when the last entry of its path, the repeater the packet was heard from, matches an entry of the list. This is meant for
-repeaters that feed floods from another area into the local mesh (for example over an internet bridge): it has to be set
-on every repeater that hears such a bridge directly.
+A repeater keeps a list of up to 8 rules about other repeaters whose floods it does not take in. A flood packet is
+dropped when a rule hits its path. This is meant for repeaters that feed floods from another area into the local mesh
+(for example over an internet bridge): it has to be set on every repeater that hears such a bridge directly.
 
-The list holds the first 3 bytes of a repeater's public key. A packet carries 1, 2 or 3 bytes per path entry (the sender
-chooses), so only the first 1, 2 or 3 bytes of a list entry are compared. A 1 byte path entry therefore also matches
-another repeater that starts with the same byte; `filter hop add` warns about this when the repeater has heard such a
-neighbour. Flood packets only: direct routed packets and packets without a path entry (0 hops, sent by the listed repeater
-itself) are never filtered. The check runs before the packet is marked as seen, so the same packet is still accepted when
-it arrives over another path. A repeater on the list is dropped as a forwarder for local traffic too, not only for
-what it brings from outside.
+A rule is a run of one or two repeaters (the first 3 bytes of their public keys) and an anchor that says where in the path
+the run stands. `A` is nearer to the sender than `B`:
+
+| Anchor | One repeater `A` | Two repeaters `A,B` |
+|---|---|---|
+| `end` (default) | the last path entry is `A`, the repeater the packet was heard from | the last entry is `B` and the one before it is `A` |
+| `start` | the first path entry is `A` | the first entry is `A`, the second is `B` |
+| `path` | not allowed | `A` and `B` stand directly behind each other anywhere in the path |
+
+The last path entry is written by the repeater that sent the packet to this node, so a sender cannot choose it. The first
+entries of a path can be chosen by the sender of the packet (a packet can carry a preset path), so `start` and `path` rules
+can be dodged; `path` is as safe as `end` only when the run is at the very end. A path shorter than the run is never hit.
+
+A packet carries 1, 2 or 3 bytes per path entry (the sender chooses), so only the first 1, 2 or 3 bytes of each prefix are
+compared. A 1 byte path entry therefore also matches another repeater that starts with the same byte; `filter hop add`
+warns about this for both prefixes of a rule when the repeater has heard such a neighbour. Flood packets only: direct routed
+packets and packets without a path entry (0 hops, sent by the listed repeater itself) are never filtered. The check runs
+before the packet is marked as seen, so the same packet is still accepted when it arrives over another path. A repeater on
+the list is dropped as a forwarder for local traffic too, not only for what it brings from outside.
 
 **Usage:**
-- `filter hop add <hex>`
-- `filter hop del <hex>`
+- `filter hop add [start|end|path] <hexA>[,<hexB>]`
+- `filter hop del [start|end|path] <hexA>[,<hexB>]`
 - `filter hop list [page]`
 
 **Parameters:**
-- `hex`: for `add` 6 to 64 hex characters (an even number): a whole public key or its first 3 bytes or more; only the
-  first 3 bytes are kept. For `del` 2 to 64 characters; a short prefix works when exactly one entry starts with it.
+- `start|end|path`: the anchor, `end` when left out. `path` needs two repeaters.
+- `hexA`, `hexB`: for `add` 6 to 64 hex characters (an even number): a whole public key or its first 3 bytes or more; only
+  the first 3 bytes are kept. Two repeaters are written joined by a comma without a blank. For `del` 2 to 64 characters;
+  a short prefix works when exactly one rule matches it, with the same anchor and the same number of repeaters.
 - `page`: the list is printed in pages that fit one reply
 
 **Answers:**
-- `add`: `OK aabbcc blocked`, with a warning when another known neighbour starts with the same byte:
-  `OK aabbcc blocked, Warn - 1 other neighbour(s) share the first byte aa, e.g. aa1122`. The entry is stored in both cases.
-  Refused: fewer than 6 characters, not hex, the repeater's own key, an entry already in the list, a full list.
-- `del`: `OK deleted aabbcc`, or `Err - not in the list`, or `Err - 2 entries begin with this, give more bytes`
-- `list`: `page/pages`, then one line per entry: number, 3 byte prefix, and the packets dropped by path hash size
-  (1 byte / 2 byte / 3 byte), eg. `1 aabbcc 12/0/3`. `hop list empty` when there is none.
+- `add`: `OK aabbcc blocked, no. 1` (a rule of the anchor `end` with one repeater is shown as the bare prefix, any other as
+  `anchor:A[,B]`, eg. `OK start:aabbcc,112233 blocked, no. 2`), with a warning when another known neighbour starts with the
+  same byte: `OK aabbcc blocked, no. 1, Warn - 1 other neighbour(s) share the first byte aa, e.g. aa1122`. For a run of two,
+  a second part follows when `B` collides as well: `; 2 for 11, e.g. 119999`. The rule is stored in all cases.
+  Refused: fewer than 6 characters, not hex, the repeater's own key, both repeaters the same, `path` with one repeater, a
+  rule already in the list, a full list.
+- `del`: `OK deleted aabbcc`, or `Err - not in the list`, or `Err - more than one entry starts so, give more characters`
+- `list`: `page/pages`, then one line per rule: number, rule, and the packets dropped by path hash size
+  (1 byte / 2 byte / 3 byte), eg. `1 aabbcc 12/0/3` or `2 path:aabbcc,112233 0/4/0`. `hop list empty` when there is none.
 
-**Default:** the filter is on and the list is empty, so nothing is dropped until an entry is added.
+**Default:** the filter is on and the list is empty, so nothing is dropped until a rule is added.
 
-**Note:** The list is stored in the file `/hopfilter` (with a CRC), written the same way as `/chfilter`. A damaged file
-switches the hop filter off and leaves the file as it is; `get filter` names the fault and `set filter on` replaces it
-with an empty list. The counters are reset by `clear stats` and at every start.
+**Note:** The list is stored in the file `/hopfilter` (with a CRC), written the same way as `/chfilter`. A file of the
+previous format (rules with one repeater, no anchor) loads unchanged as `end` rules. A damaged file switches the hop filter
+off and leaves the file as it is; `get filter` names the fault and `set filter on` replaces it with an empty list. The
+counters are reset by `clear stats` and at every start.
+
+---
+
+#### Path1 filter
+A repeater with the path1 filter on does not forward flood packets whose path hash size is 1 byte, whatever the number of
+hops, also a flood heard straight from its sender (0 hops) when the sender chose 1 byte. The repeater still receives and
+processes such a packet itself as before (login, advert, path reply, ACK) and marks it as seen: only the repeat is left
+out. Direct routed packets are not touched, and neither are zero hop packets such as `advert.zerohop`. The filter acts
+only while the main switch (`set filter on|off`) is on. The packets that other filters stop first are not counted here:
+it is the last check of the forwarding decision.
+
+Senders use 1 byte hashes unless their path hash mode was raised, so with this filter on a repeater no longer carries
+the floods of such senders, not even from its direct neighbours, but it still learns their adverts and answers requests to
+it. It is off at the factory.
+
+**Usage:**
+- `filter path1`
+- `filter path1 on|off`
+
+**Answers:**
+- `filter path1`: `path1 filter off, 0 not forwarded`, or `path1 filter on, 12 not forwarded`; with the main switch off
+  `path1 filter on (main switch off, not active), 0 not forwarded`
+- `filter path1 on`: `OK path1 filter on`; with the main switch off `, but the main switch is off (set filter on)` follows
+- `filter path1 off`: `OK path1 filter off`
+- `get filter`: the answer of the channel filter and the hop filter, then `; path1 on` or `; path1 off`
+
+**Default:** off.
+
+**Note:** `set filter on` does not switch the path1 filter on, and `set filter off` does not change its own switch: it only
+makes it inactive. The state is stored in the file `/pathfilter` (12 bytes with a CRC, written like `/hopfilter`). A damaged
+file switches the filter off and leaves it as it is; `filter path1` names the fault and `filter path1 on` replaces the file.
+The counter of packets not forwarded is reset by `clear stats` and at every start.
 
 ---
 
