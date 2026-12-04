@@ -18,6 +18,9 @@ bool dropsPacket(const mesh::Packet* packet);
 /** The CLI: true if cmd is a filter command (filter ..., set filter ..., get filter) and reply holds the answer. */
 bool command(FILESYSTEM* fs, const char* cmd, char* reply);
 
+/** The main switch ("set filter on|off") as the channel filter holds it; the other filters ask it. A damaged file reads as off. */
+bool mainOn();
+
 /** clear stats: the counters per entry. */
 void clearStats();
 

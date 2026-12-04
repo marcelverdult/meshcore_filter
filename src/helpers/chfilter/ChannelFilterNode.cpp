@@ -115,6 +115,10 @@ bool command(FILESYSTEM* fs, const char* cmd, char* reply) {
   return true;
 }
 
+bool mainOn() {
+  return filter.on();
+}
+
 void clearStats() {
   filter.resetCounters();
 }

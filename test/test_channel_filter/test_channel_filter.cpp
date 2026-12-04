@@ -246,10 +246,10 @@ static void startFactory(Filter& f) {
   f.begin();
 }
 
-// the four factory entries that forward up to 3 hops, in the order of the factory list
-static const char* const FACTORY_HOPS3[4] = {"#bots", "#wetter", "#test", "#ping"};
+// the five factory entries that forward up to 3 hops, in the order of the factory list
+static const char* const FACTORY_HOPS3[5] = {"#bots", "#bot", "#wetter", "#test", "#ping"};
 
-// a list with "#wardriving" (dropped) alone, the base of most tests: the factory list with the four hops 3 entries
+// a list with "#wardriving" (dropped) alone, the base of most tests: the factory list with the five hops 3 entries
 // deleted (the only way to get such a list: begin(), then del). It is a list with a file, not the factory list.
 static void startWardriving(Filter& f) {
   startFactory(f);
@@ -260,7 +260,7 @@ static void startWardriving(Filter& f) {
   EXPECT_EQ(1, f.count());
 }
 
-// a list without any entry (begin(), then del of all five)
+// a list without any entry (begin(), then del of all six)
 static void startEmpty(Filter& f) {
   startWardriving(f);
   Res r = run(f, "filter channel del #wardriving");
@@ -294,18 +294,19 @@ protected:
 // the factory list: name, key, hash byte, hops. Vectors: python3 -I, k = hashlib.sha256(name.encode()).digest()[:16],
 // hash = hashlib.sha256(k).digest()[0]
 struct FactoryVector { const char* name; const char* key; unsigned hash; unsigned hops; };
-static const FactoryVector FACTORY_VECTORS[5] = {
+static const FactoryVector FACTORY_VECTORS[6] = {
   {"#wardriving", "e3c26491e9cd321e3a6be50d57d54acf", 0x81, 0},
   {"#bots", "0d24f5830b449668b8c221759b6c50d2", 0x44, 3},
+  {"#bot", "eb50a1bcb3e4e5d7bf69a57c9dada211", 0xca, 3},
   {"#wetter", "afc5276e0d18bdeddbda96dcd722b60e", 0x62, 3},
   {"#test", "9cd8fcf22a47333b591d96a2b848b73f", 0xd9, 3},
   {"#ping", "3cae16fd067ba9c32a98be22e9b98525", 0x28, 3},
 };
 
-// the list holds exactly these five entries in this order, the switch is on and the filter is active
+// the list holds exactly these six entries in this order, the switch is on and the filter is active
 static void expectFactoryEntries(const Filter& f) {
-  ASSERT_EQ(5, f.count());
-  for (int i = 0; i < 5; i++) {
+  ASSERT_EQ(6, f.count());
+  for (int i = 0; i < 6; i++) {
     EXPECT_STREQ(FACTORY_VECTORS[i].name, f.entry(i).name) << i;
     EXPECT_EQ(FACTORY_VECTORS[i].key, toHex(f.entry(i).key, 16)) << i;
     EXPECT_EQ(FACTORY_VECTORS[i].hash, f.entry(i).hash) << i;
@@ -541,6 +542,19 @@ static void expectRefused(Filter& f, const std::string& cmd, const char* text) {
   EXPECT_EQ(before, snap(f)) << "a refused command changed the filter: " << cmd;
 }
 
+// The channel filter takes every "filter ..." the other filters do not, so its usage line has to name them
+TEST_F(ChannelFilterTest, UsageNamesTheHopAndPath1Commands) {
+  Filter f;
+  startFactory(f);
+  for (const char* c : {"filter", "filter foo", "filter channel", "filter channel foo", "filter hop add a1b2c3"}) {
+    Res r = run(f, c);
+    EXPECT_TRUE(r.handled) << c;
+    EXPECT_FALSE(r.changed) << c;
+    EXPECT_NE(std::string::npos, r.reply.find("filter hop add|del|list")) << c << " -> " << r.reply;
+    EXPECT_NE(std::string::npos, r.reply.find("filter path1 [on|off]")) << c << " -> " << r.reply;
+  }
+}
+
 TEST_F(ChannelFilterTest, PublicKeyIsRefused) {
   Filter f;
   startWardriving(f);
@@ -646,26 +660,26 @@ TEST_F(ChannelFilterTest, HopsArgumentRules) {
   EXPECT_EQ(7, f.entry(2).hops);
 }
 
-TEST_F(ChannelFilterTest, NinthEntryIsRefused) {
+TEST_F(ChannelFilterTest, SeventeenthEntryIsRefused) {
   Filter f;
   startWardriving(f);
-  for (int i = 1; i <= 7; i++) ASSERT_TRUE(run(f, "filter channel add #c" + std::to_string(i)).changed) << i;
-  ASSERT_EQ(8, f.count());
-  expectRefused(f, "filter channel add #ninth", "list full");
-  expectRefused(f, "filter channel add #ninth hops 2", "list full");
+  for (int i = 1; i <= 15; i++) ASSERT_TRUE(run(f, "filter channel add #c" + std::to_string(i)).changed) << i;
+  ASSERT_EQ(16, f.count());
+  expectRefused(f, "filter channel add #seventeenth", "list full (16 entries)");
+  expectRefused(f, "filter channel add #seventeenth hops 2", "list full");
   uint8_t info[2];
   std::vector<uint8_t> before = snap(f);
-  const char* e = f.addEntry("#ninth", 0, info);
+  const char* e = f.addEntry("#seventeenth", 0, info);
   ASSERT_NE(nullptr, e);
   EXPECT_NE(nullptr, strstr(e, "list full")) << e;
   EXPECT_EQ(before, snap(f));
-  EXPECT_EQ(8, f.count());
+  EXPECT_EQ(16, f.count());
   // after a delete there is room again, in the freed place at the end
   ASSERT_TRUE(run(f, "filter channel del #c3").changed);
-  EXPECT_EQ(7, f.count());
-  EXPECT_TRUE(run(f, "filter channel add #ninth").changed);
-  EXPECT_EQ(8, f.count());
-  EXPECT_STREQ("#ninth", f.entry(7).name);
+  EXPECT_EQ(15, f.count());
+  EXPECT_TRUE(run(f, "filter channel add #seventeenth").changed);
+  EXPECT_EQ(16, f.count());
+  EXPECT_STREQ("#seventeenth", f.entry(15).name);
   EXPECT_STREQ("#c4", f.entry(3).name) << "del closes the gap and keeps the order";
 }
 
@@ -768,7 +782,7 @@ TEST_F(ChannelFilterTest, SaveLoadRoundTrip) {
     EXPECT_EQ(0u, g.dropped(i)) << i;
   }
   EXPECT_EQ(file, saveOf(g)) << "load then save gives the same bytes";
-  EXPECT_EQ("filter off, 3 of 8 entries", run(g, "get filter").reply) << "a loaded list is not the factory list";
+  EXPECT_EQ("filter off, 3 of 16 entries", run(g, "get filter").reply) << "a loaded list is not the factory list";
 
   // the switch on, and the rules, come back as well
   ASSERT_TRUE(run(g, "set filter on").changed);
@@ -784,17 +798,17 @@ TEST_F(ChannelFilterTest, SaveLoadRoundTrip) {
   EXPECT_TRUE(h.drops(pt.data(), pt.size(), 3));
 }
 
-TEST_F(ChannelFilterTest, EightEntriesFillTheMaximumFile) {
+TEST_F(ChannelFilterTest, SixteenEntriesFillTheMaximumFile) {
   Filter f;
   startEmpty(f);
-  for (int i = 0; i < 8; i++) ASSERT_TRUE(run(f, "filter channel add #e" + std::to_string(i) + " hops " + std::to_string(i + 1)).changed);
+  for (int i = 0; i < 16; i++) ASSERT_TRUE(run(f, "filter channel add #e" + std::to_string(i) + " hops " + std::to_string(i + 1)).changed);
   std::vector<uint8_t> file = saveOf(f);
   ASSERT_EQ((size_t)CHF_FILE_MAX, file.size());
-  ASSERT_EQ(420u, file.size());
+  ASSERT_EQ(828u, file.size());
   Filter g;
   startWardriving(g);
   ASSERT_EQ(CHF_OK, g.load(file.data(), file.size()));
-  EXPECT_EQ(8, g.count());
+  EXPECT_EQ(16, g.count());
   EXPECT_EQ(file, saveOf(g));
   // and a file of zero entries is valid too: 8 + 4 bytes, the filter then holds nothing
   Filter e;
@@ -806,6 +820,29 @@ TEST_F(ChannelFilterTest, EightEntriesFillTheMaximumFile) {
   EXPECT_EQ(CHF_OK, h.load(empty.data(), empty.size()));
   EXPECT_EQ(0, h.count());
   EXPECT_EQ(CHF_OK, h.fault());
+}
+
+// 1.18.1 holds 16 entries, 1.18.0 held 8: a file of 1.18.0 (0 to 8 entries, same format, version 1) loads unchanged
+// and every size between 0 and 16 round-trips byte for byte (exact size heap copy: ASan sees a read behind the buffer)
+TEST_F(ChannelFilterTest, FilesOf1180WithFiveToEightEntriesAndLargerOnesLoad) {
+  for (int n = 0; n <= 16; n++) {
+    SCOPED_TRACE("entries " + std::to_string(n));
+    std::vector<ChFilterEntry> es;
+    for (int i = 0; i < n; i++) es.push_back(goodEntry("#old" + std::to_string(i), i % 3 ? i + 1 : 0));
+    std::vector<uint8_t> file = buildFile(es);
+    ASSERT_EQ((size_t)(CHF_FILE_HEAD + n * CHF_ENTRY_SIZE + 4), file.size());
+    uint8_t* exact = (uint8_t*)malloc(file.size());
+    memcpy(exact, file.data(), file.size());
+    Filter g;
+    startWardriving(g);
+    uint8_t r = g.load(exact, file.size());
+    free(exact);
+    ASSERT_EQ(CHF_OK, r);
+    EXPECT_EQ(n, g.count());
+    for (int i = 0; i < n; i++) EXPECT_STREQ(es[i].name, g.entry(i).name) << i;
+    EXPECT_EQ(file, saveOf(g)) << "load then save gives the same bytes";
+    EXPECT_EQ("filter on, " + std::to_string(n) + " of 16 entries", run(g, "get filter").reply);
+  }
 }
 
 struct FaultCase {
@@ -838,14 +875,14 @@ static std::vector<FaultCase> faultCases() {
     o.count = 1;
     v.push_back({"count 1, two entries", buildFile(baseEntries(), o), CHF_FAULT_SHORT});
   }
-  {   // longer than the biggest file (420 bytes)
+  {   // longer than the biggest file (828 bytes)
     std::vector<ChFilterEntry> es;
-    for (int i = 0; i < 8; i++) es.push_back(goodEntry("#e" + std::to_string(i), 0));
+    for (int i = 0; i < 16; i++) es.push_back(goodEntry("#e" + std::to_string(i), 0));
     std::vector<uint8_t> b = buildFile(es);
     b.push_back(0);
-    v.push_back({"421 bytes", b, CHF_FAULT_SHORT});
-    b.resize(520, 0x55);
-    v.push_back({"520 bytes", b, CHF_FAULT_SHORT});
+    v.push_back({"829 bytes", b, CHF_FAULT_SHORT});
+    b.resize(1000, 0x55);
+    v.push_back({"1000 bytes", b, CHF_FAULT_SHORT});
   }
   // magic, version, count
   {
@@ -864,9 +901,9 @@ static std::vector<FaultCase> faultCases() {
     v.push_back({"version 0", buildFile(baseEntries(), o), CHF_FAULT_VERSION});
   }
   {
-    std::vector<ChFilterEntry> nine;
-    for (int i = 0; i < 9; i++) nine.push_back(goodEntry("#n" + std::to_string(i), 0));
-    v.push_back({"count 9 (nine valid entries)", buildFile(nine), CHF_FAULT_COUNT});
+    std::vector<ChFilterEntry> many;
+    for (int i = 0; i < 17; i++) many.push_back(goodEntry("#n" + std::to_string(i), 0));
+    v.push_back({"count 17 (seventeen valid entries)", buildFile(many), CHF_FAULT_COUNT});
     FileOpts o;
     o.count = 255;
     v.push_back({"count 255", buildFile(baseEntries(), o), CHF_FAULT_COUNT});
@@ -1009,7 +1046,7 @@ TEST_F(ChannelFilterTest, DamagedFilterReportsAndRefusesEditing) {
   EXPECT_EQ(CHF_OK, f.fault());
   EXPECT_TRUE(f.on());
   EXPECT_TRUE(f.active());
-  expectFactoryEntries(f);   // all five come back, not only #wardriving
+  expectFactoryEntries(f);   // all six come back, not only #wardriving
   std::vector<uint8_t> p = chanPayload(keyOf("#wardriving"), 32);
   EXPECT_TRUE(f.drops(p.data(), p.size(), 0));
   std::vector<uint8_t> pt = chanPayload(keyOf("#test"), 32);
@@ -1020,7 +1057,7 @@ TEST_F(ChannelFilterTest, DamagedFilterReportsAndRefusesEditing) {
   startFactory(h);
   std::vector<uint8_t> out = saveOf(f);
   ASSERT_EQ(CHF_OK, h.load(out.data(), out.size()));
-  EXPECT_EQ(5, h.count());
+  EXPECT_EQ(6, h.count());
   expectFactoryEntries(h);
 }
 
@@ -1044,17 +1081,17 @@ TEST_F(ChannelFilterTest, DamagedFilterNamesEachFault) {
 // ------------------------------------------------------------------------------------------------------------------
 // 7. factory list
 
-TEST_F(ChannelFilterTest, FactoryListIsWardrivingDroppedAndFourChannelsUpToThreeHops) {
+TEST_F(ChannelFilterTest, FactoryListIsWardrivingDroppedAndFiveChannelsUpToThreeHops) {
   Filter f;
   startFactory(f);
   expectFactoryEntries(f);
   Res g = run(f, "get filter");
-  EXPECT_EQ("filter on, 5 of 8 entries, factory list", g.reply);
+  EXPECT_EQ("filter on, 6 of 16 entries, factory list", g.reply);
   std::vector<uint8_t> p = chanPayload(keyOf("#wardriving"), 32);
   EXPECT_TRUE(f.drops(p.data(), p.size(), 0));
   EXPECT_TRUE(f.drops(p.data(), p.size(), 30));
-  // the four others: forwarded while the packet has made fewer than 3 hops, dropped from the third hop on
-  for (int i = 1; i < 5; i++) {
+  // the five others: forwarded while the packet has made fewer than 3 hops, dropped from the third hop on
+  for (int i = 1; i < 6; i++) {
     std::vector<uint8_t> q = chanPayload(keyOf(FACTORY_VECTORS[i].name), 48);
     EXPECT_FALSE(f.drops(q.data(), q.size(), 0)) << FACTORY_VECTORS[i].name;
     EXPECT_FALSE(f.drops(q.data(), q.size(), 2)) << FACTORY_VECTORS[i].name;
@@ -1067,48 +1104,53 @@ TEST_F(ChannelFilterTest, FactoryListIsWardrivingDroppedAndFourChannelsUpToThree
   EXPECT_FALSE(f.drops(free_pkt.data(), free_pkt.size(), 40));
 }
 
-TEST_F(ChannelFilterTest, FactoryListShowsFiveLinesOnOnePage) {
+TEST_F(ChannelFilterTest, FactoryListShowsSixLinesOnOnePage) {
   Filter f;
   startFactory(f);
   std::vector<uint8_t> p = chanPayload(keyOf("#test"), 32);
-  EXPECT_EQ("1/1\n1 #wardriving 81 drop 0/0\n2 #bots 44 hops3 0/0\n3 #wetter 62 hops3 0/0\n4 #test d9 hops3 0/0\n5 #ping 28 hops3 0/0",
+  EXPECT_EQ("1/1\n1 #wardriving 81 drop 0/0\n2 #bots 44 hops3 0/0\n3 #bot ca hops3 0/0\n4 #wetter 62 hops3 0/0\n5 #test d9 hops3 0/0\n"
+            "6 #ping 28 hops3 0/0",
             run(f, "filter channel list").reply);
   EXPECT_FALSE(f.drops(p.data(), p.size(), 2));
   EXPECT_TRUE(f.drops(p.data(), p.size(), 3));
-  EXPECT_EQ("1/1\n1 #wardriving 81 drop 0/0\n2 #bots 44 hops3 0/0\n3 #wetter 62 hops3 0/0\n4 #test d9 hops3 2/1\n5 #ping 28 hops3 0/0",
+  EXPECT_EQ("1/1\n1 #wardriving 81 drop 0/0\n2 #bots 44 hops3 0/0\n3 #bot ca hops3 0/0\n4 #wetter 62 hops3 0/0\n5 #test d9 hops3 2/1\n"
+            "6 #ping 28 hops3 0/0",
             run(f, "filter channel list").reply) << "hits 2 (one forwarded, one dropped), dropped 1";
 }
 
 TEST_F(ChannelFilterTest, FactoryListWithBothCountersAtTheMaximumTakesTwoPages) {
   Filter f;
   startFactory(f);
-  for (int i = 0; i < 5; i++) f._hits[i] = f._dropped[i] = 4294967295u;
+  for (int i = 0; i < 6; i++) f._hits[i] = f._dropped[i] = 4294967295u;
   Res p1 = run(f, "filter channel list");
   Res p2 = run(f, "filter channel list 2");   // run() checks that no reply goes beyond 150 characters
   EXPECT_TRUE(startsWith(p1.reply, "1/2\n1 #wardriving")) << p1.reply;
   EXPECT_TRUE(startsWith(p2.reply, "2/2\n")) << p2.reply;
-  EXPECT_TRUE(contains(p2.reply, "5 #ping 28 hops3 4294967295/4294967295")) << p2.reply;
+  EXPECT_TRUE(contains(p2.reply, "6 #ping 28 hops3 4294967295/4294967295")) << p2.reply;
   expectRefused(f, "filter channel list 3", "page 1 to 2");
 }
 
-TEST_F(ChannelFilterTest, FactoryListFillsUpWithThreeMoreEntries) {
+TEST_F(ChannelFilterTest, FactoryListFillsUpWithTenMoreEntries) {
   Filter f;
   startFactory(f);
   EXPECT_TRUE(run(f, "filter channel add #hansemesh").changed);
   EXPECT_TRUE(run(f, "filter channel add #hashtags hops 2").changed);
   EXPECT_TRUE(run(f, "filter channel add #maschen").changed);
-  ASSERT_EQ(8, f.count());
-  expectRefused(f, "filter channel add #ninth", "list full");
-  EXPECT_EQ("filter on, 8 of 8 entries", run(f, "get filter").reply);
+  for (int i = 0; i < 7; i++) EXPECT_TRUE(run(f, "filter channel add #more" + std::to_string(i)).changed) << i;
+  ASSERT_EQ(16, f.count());
+  expectRefused(f, "filter channel add #seventeenth", "list full");
+  EXPECT_EQ("filter on, 16 of 16 entries", run(f, "get filter").reply);
   EXPECT_STREQ("#wardriving", f.entry(0).name);
-  EXPECT_STREQ("#ping", f.entry(4).name);
-  EXPECT_STREQ("#maschen", f.entry(7).name);
+  EXPECT_STREQ("#ping", f.entry(5).name);
+  EXPECT_STREQ("#hansemesh", f.entry(6).name);
+  EXPECT_STREQ("#maschen", f.entry(8).name);
+  EXPECT_STREQ("#more6", f.entry(15).name);
 }
 
 TEST_F(ChannelFilterTest, DeletedFactoryEntryStaysDeletedOnlyWithAFile) {
   Filter f;
   startFactory(f);
-  for (int i = 1; i < 5; i++) ASSERT_TRUE(run(f, std::string("filter channel del ") + FACTORY_VECTORS[i].name).changed);
+  for (int i = 1; i < 6; i++) ASSERT_TRUE(run(f, std::string("filter channel del ") + FACTORY_VECTORS[i].name).changed);
   Res d = run(f, "filter channel del #wardriving");
   EXPECT_TRUE(d.changed);
   EXPECT_EQ("OK deleted #wardriving", d.reply);
@@ -1118,7 +1160,7 @@ TEST_F(ChannelFilterTest, DeletedFactoryEntryStaysDeletedOnlyWithAFile) {
 
   Filter g;   // the node restarts with the file
   startFactory(g);
-  ASSERT_EQ(5, g.count()) << "begin() alone: no file, factory list";
+  ASSERT_EQ(6, g.count()) << "begin() alone: no file, factory list";
   ASSERT_EQ(CHF_OK, g.load(file.data(), file.size()));
   EXPECT_EQ(0, g.count());
   EXPECT_FALSE(g.active());
@@ -1126,7 +1168,7 @@ TEST_F(ChannelFilterTest, DeletedFactoryEntryStaysDeletedOnlyWithAFile) {
   EXPECT_EQ("filter list empty", run(g, "filter channel list").reply);
   Res gf = run(g, "get filter");
   EXPECT_FALSE(contains(gf.reply, "factory list")) << gf.reply;
-  EXPECT_TRUE(contains(gf.reply, "0 of 8")) << gf.reply;
+  EXPECT_TRUE(contains(gf.reply, "0 of 16")) << gf.reply;
   // a #wardriving packet goes through, with and without other entries
   std::vector<uint8_t> p = chanPayload(keyOf("#wardriving"), 32);
   EXPECT_FALSE(g.drops(p.data(), p.size(), 0));
@@ -1144,9 +1186,9 @@ TEST_F(ChannelFilterTest, AddingToTheFactoryListKeepsTheFactoryEntry) {
   startFactory(f);
   Res r = run(f, "filter channel add #hansemesh");
   EXPECT_TRUE(r.changed);
-  ASSERT_EQ(6, f.count());
+  ASSERT_EQ(7, f.count());
   EXPECT_STREQ("#wardriving", f.entry(0).name);
-  EXPECT_STREQ("#hansemesh", f.entry(5).name);
+  EXPECT_STREQ("#hansemesh", f.entry(6).name);
   expectRefused(f, "filter channel add #wardriving", "already in the list");
   expectRefused(f, "filter channel add #test", "already in the list");
   expectRefused(f, "filter channel add #ping hops 5", "already in the list");
@@ -1155,7 +1197,7 @@ TEST_F(ChannelFilterTest, AddingToTheFactoryListKeepsTheFactoryEntry) {
   expectRefused(f, "filter channel del #wardrivin", "not in the list");
   expectRefused(f, "filter channel del #wardriving2", "not in the list");
   expectRefused(f, "filter channel del #WARDRIVING", "not in the list");
-  EXPECT_EQ(6, f.count());
+  EXPECT_EQ(7, f.count());
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -1165,7 +1207,7 @@ TEST_F(ChannelFilterTest, SwitchOnOffAndGetFilter) {
   Filter f;
   startFactory(f);
   std::vector<uint8_t> p = chanPayload(keyOf("#wardriving"), 32);
-  EXPECT_EQ("filter on, 5 of 8 entries, factory list", run(f, "get filter").reply);
+  EXPECT_EQ("filter on, 6 of 16 entries, factory list", run(f, "get filter").reply);
   EXPECT_TRUE(f.drops(p.data(), p.size(), 0));
 
   Res off = run(f, "set filter off");
@@ -1174,7 +1216,7 @@ TEST_F(ChannelFilterTest, SwitchOnOffAndGetFilter) {
   EXPECT_EQ("OK filter off", off.reply);
   EXPECT_FALSE(f.on());
   EXPECT_FALSE(f.drops(p.data(), p.size(), 0)) << "off: no drop even with a hit";
-  EXPECT_EQ("filter off, 5 of 8 entries", run(f, "get filter").reply) << "the caller saved the file: no longer the factory list";
+  EXPECT_EQ("filter off, 6 of 16 entries", run(f, "get filter").reply) << "the caller saved the file: no longer the factory list";
 
   Res on = run(f, "set filter on");
   EXPECT_TRUE(on.changed);
@@ -1185,13 +1227,13 @@ TEST_F(ChannelFilterTest, SwitchOnOffAndGetFilter) {
   for (const char* b : bad) expectRefused(f, b, "set filter on|off");
   EXPECT_TRUE(f.on()) << "refused commands leave the switch";
   EXPECT_TRUE(run(f, "filter channel add #hansemesh").changed);
-  EXPECT_TRUE(contains(run(f, "get filter").reply, "filter on, 6 of 8 entries")) << run(f, "get filter").reply;
+  EXPECT_TRUE(contains(run(f, "get filter").reply, "filter on, 7 of 16 entries")) << run(f, "get filter").reply;
   // the switch also switches an empty list: on with 0 entries filters nothing
-  for (const char* n : {"#wardriving", "#bots", "#wetter", "#test", "#ping", "#hansemesh"})
+  for (const char* n : {"#wardriving", "#bots", "#bot", "#wetter", "#test", "#ping", "#hansemesh"})
     ASSERT_TRUE(run(f, std::string("filter channel del ") + n).changed) << n;
   EXPECT_TRUE(f.on());
   EXPECT_FALSE(f.active());
-  EXPECT_TRUE(contains(run(f, "get filter").reply, "filter on, 0 of 8 entries")) << run(f, "get filter").reply;
+  EXPECT_TRUE(contains(run(f, "get filter").reply, "filter on, 0 of 16 entries")) << run(f, "get filter").reply;
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -1381,17 +1423,19 @@ static void checkPaging(Filter& f, const std::vector<std::string>& expected, uns
   EXPECT_EQ(err, run(f, "filter channel list 256").reply);
 }
 
-TEST_F(ChannelFilterTest, ListWorstCaseFourPagesOfWholeLines) {
+TEST_F(ChannelFilterTest, ListWorstCaseEightPagesOfWholeLines) {
   Filter f;
-  // 8 entries, 31 character names, hops 64, both counters at the 32 bit maximum
-  std::vector<std::string> expected = fillList(f, 8, 31, 64, 4294967295u, 4294967295u);
-  ASSERT_EQ(8u, expected.size());
+  // 16 entries, 31 character names, hops 64, both counters at the 32 bit maximum
+  std::vector<std::string> expected = fillList(f, 16, 31, 64, 4294967295u, 4294967295u);
+  ASSERT_EQ(16u, expected.size());
   EXPECT_EQ(65u, expected[0].size()) << expected[0];
-  checkPaging(f, expected, 4);
-  // page 2 is the third and fourth entry, as text
+  EXPECT_EQ(66u, expected[9].size()) << expected[9];   // two digits of the entry number from the tenth on
+  checkPaging(f, expected, 8);
+  // page 2 is the third and fourth entry, as text; every page stays within CHF_REPLY_MAX (run() checks it, too)
   Res p2 = run(f, "filter channel list 2");
-  EXPECT_EQ("2/4\n" + expected[2] + "\n" + expected[3], p2.reply);
-  EXPECT_EQ("1/4\n" + expected[0] + "\n" + expected[1], run(f, "filter channel list 1").reply);
+  EXPECT_EQ("2/8\n" + expected[2] + "\n" + expected[3], p2.reply);
+  EXPECT_EQ("1/8\n" + expected[0] + "\n" + expected[1], run(f, "filter channel list 1").reply);
+  EXPECT_LE(run(f, "filter channel list 8").reply.size(), (size_t)CHF_REPLY_MAX);
 }
 
 TEST_F(ChannelFilterTest, ListPagingAcrossSizesAndNames) {
@@ -1399,7 +1443,7 @@ TEST_F(ChannelFilterTest, ListPagingAcrossSizesAndNames) {
   const int hopses[] = {0, 3, 64};
   const uint32_t counters[] = {0, 99999, 4294967295u};
   for (size_t nl : name_lens) {
-    for (int n = 1; n <= 8; n++) {
+    for (int n = 1; n <= CHF_MAX_ENTRIES; n++) {
       for (int hops : hopses) {
         for (uint32_t c : counters) {
           SCOPED_TRACE("name_len " + std::to_string(nl) + " n " + std::to_string(n) + " hops " + std::to_string(hops) +

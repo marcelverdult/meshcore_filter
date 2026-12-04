@@ -2,7 +2,7 @@
 
 // Channel filter of the repeater.
 //
-// A repeater keeps up to 8 hashtag channels ("#name") it does not forward, or forwards only up to a hop limit. A
+// A repeater keeps up to 16 hashtag channels ("#name") it does not forward, or forwards only up to a hop limit. A
 // channel packet is recognised by the one byte channel hash and then by its 2 byte MAC, computed with the key the name
 // gives (key = SHA256("#name")[:16], as the apps derive it): the hash byte alone is shared by about one channel in 256.
 // Nothing is decrypted. The filter only decides about forwarding; the packet is received and marked as seen as before.
@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <Packet.h>
 
-#define CHF_MAX_ENTRIES     8
+#define CHF_MAX_ENTRIES     16     // 1.18.0 had 8: such a file loads here, a file with more than 8 faults an older build (count)
 #define CHF_NAME_SIZE       32     // "#" and up to 30 characters, with the terminating zero
 #define CHF_NAME_MAX        31
 #define CHF_KEY_SIZE        16
@@ -29,14 +29,14 @@
 #define CHF_FILE_VERSION    1
 #define CHF_FILE_HEAD       8      // magic 4, version 1, count 1, switch 1, reserve 1
 #define CHF_ENTRY_SIZE      51
-#define CHF_FILE_MAX        (CHF_FILE_HEAD + CHF_MAX_ENTRIES * CHF_ENTRY_SIZE + 4)   // 420 bytes with the CRC-32
+#define CHF_FILE_MAX        (CHF_FILE_HEAD + CHF_MAX_ENTRIES * CHF_ENTRY_SIZE + 4)   // 828 bytes with the CRC-32
 #define CHF_REPLY_MAX       150    // a CLI reply holds 157 characters over LoRa behind the "xx|" prefix: stay below
 
 // the list of a node without a filter file: name and hops (0: dropped), in this order. "#wardriving" is dropped, the
 // others are forwarded while the packet has made fewer than 3 hops (the same rule "filter channel add #name hops 3" gives)
 struct ChFactoryItem { const char* name; uint8_t hops; };
 static const ChFactoryItem CHF_FACTORY_LIST[] = {
-  { "#wardriving", 0 }, { "#bots", 3 }, { "#wetter", 3 }, { "#test", 3 }, { "#ping", 3 },
+  { "#wardriving", 0 }, { "#bots", 3 }, { "#bot", 3 }, { "#wetter", 3 }, { "#test", 3 }, { "#ping", 3 },
 };
 #define CHF_FACTORY_COUNT   (sizeof(CHF_FACTORY_LIST) / sizeof(CHF_FACTORY_LIST[0]))
 static_assert(CHF_FACTORY_COUNT <= CHF_MAX_ENTRIES, "the factory list must fit the filter list");
@@ -57,7 +57,7 @@ enum {
   CHF_FAULT_SHORT,    // shorter than head and CRC, or not the length its count gives
   CHF_FAULT_MAGIC,
   CHF_FAULT_VERSION,  // written by another version of the format: not guessed at
-  CHF_FAULT_COUNT,    // more than 8 entries
+  CHF_FAULT_COUNT,    // more than CHF_MAX_ENTRIES entries
   CHF_FAULT_CRC,
   CHF_FAULT_ENTRY,    // an entry that is not valid, or one for the public channel
 };
@@ -83,7 +83,7 @@ public:
     factory();
   }
 
-  /** The list of a node without a filter file: CHF_FACTORY_LIST ("#wardriving" dropped, four more up to 3 hops). The filter is on. */
+  /** The list of a node without a filter file: CHF_FACTORY_LIST ("#wardriving" dropped, five more up to 3 hops). The filter is on. */
   void factory() {
     memset(_e, 0, sizeof(_e));
     resetCounters();
@@ -225,7 +225,7 @@ public:
     for (size_t i = 1; i < n; i++)
       if ((uint8_t)name[i] <= 0x20 || (uint8_t)name[i] == 0x7F) return "Err - name has a space or control character";
     if (hops > CHF_HOPS_MAX) return "Err - hops 1 to 64";
-    if (_count >= CHF_MAX_ENTRIES) return "Err - list full (8 entries)";
+    if (_count >= CHF_MAX_ENTRIES) return "Err - list full (16 entries)";
     ChFilterEntry e;
     memset(&e, 0, sizeof(e));
     memcpy(e.name, name, n);
@@ -275,10 +275,9 @@ private:
     uint32_t crc = (uint32_t)buf[body] | (uint32_t)buf[body + 1] << 8 | (uint32_t)buf[body + 2] << 16 | (uint32_t)buf[body + 3] << 24;
     if (crc != chfCrc32(buf, body)) return CHF_FAULT_CRC;
     if (buf[6] > 1 || buf[7] != 0) return CHF_FAULT_ENTRY;
-    ChFilterEntry list[CHF_MAX_ENTRIES];
-    for (uint8_t i = 0; i < count; i++) {
-      memcpy(&list[i], buf + CHF_FILE_HEAD + (size_t)i * CHF_ENTRY_SIZE, CHF_ENTRY_SIZE);
-      const ChFilterEntry& e = list[i];
+    for (uint8_t i = 0; i < count; i++) {   // checked in the buffer: no second copy of up to 16 entries on the stack
+      ChFilterEntry e;
+      memcpy(&e, buf + CHF_FILE_HEAD + (size_t)i * CHF_ENTRY_SIZE, CHF_ENTRY_SIZE);
       size_t n = strnlen(e.name, CHF_NAME_SIZE);
       uint8_t full[32];
       Crypto::sha256(full, e.key, CHF_KEY_SIZE);
@@ -288,11 +287,12 @@ private:
         if ((uint8_t)e.name[k] <= 0x20 || (uint8_t)e.name[k] == 0x7F) return CHF_FAULT_ENTRY;
       Crypto::sha256(full, (const uint8_t*)e.name, n);   // the key of a hashtag channel is derived from its name
       if (memcmp(full, e.key, CHF_KEY_SIZE) != 0) return CHF_FAULT_ENTRY;
-      for (uint8_t j = 0; j < i; j++)
-        if (memcmp(list[j].key, e.key, CHF_KEY_SIZE) == 0) return CHF_FAULT_ENTRY;
+      for (uint8_t j = 0; j < i; j++)   // the key is the first member after the name: offset CHF_NAME_SIZE of an entry
+        if (memcmp(buf + CHF_FILE_HEAD + (size_t)j * CHF_ENTRY_SIZE + CHF_NAME_SIZE, e.key, CHF_KEY_SIZE) == 0)
+          return CHF_FAULT_ENTRY;
     }
     memset(_e, 0, sizeof(_e));
-    memcpy(_e, list, (size_t)count * CHF_ENTRY_SIZE);
+    memcpy(_e, buf + CHF_FILE_HEAD, (size_t)count * CHF_ENTRY_SIZE);
     resetCounters();
     _count = count;
     _on = buf[6] == 1;
@@ -325,7 +325,7 @@ private:
   }
 
   static bool usage(char* reply) {
-    snprintf(reply, CHF_REPLY_MAX + 1, "Err - filter channel add #name [hops N] | del #name | list [page]");
+    snprintf(reply, CHF_REPLY_MAX + 1, "Err - filter channel add #name [hops N] | del #name | list [page]; filter hop add|del|list; filter path1 [on|off]");
     return true;
   }
 

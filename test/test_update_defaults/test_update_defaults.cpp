@@ -175,18 +175,18 @@ TEST(UpdateFromStock118, ChannelFilterAndHopFilterWithoutFiles) {
   ch.begin();   // no /chfilter
   EXPECT_TRUE(ch.on());
   EXPECT_TRUE(ch.active());
-  ASSERT_EQ(5, ch.count());
+  ASSERT_EQ(6, ch.count());
   EXPECT_STREQ("#wardriving", ch.entry(0).name);
   EXPECT_EQ(0, ch.entry(0).hops);
-  const char* names[] = {"#bots", "#wetter", "#test", "#ping"};
-  for (int i = 0; i < 4; i++) {
+  const char* names[] = {"#bots", "#bot", "#wetter", "#test", "#ping"};
+  for (int i = 0; i < 5; i++) {
     EXPECT_STREQ(names[i], ch.entry(i + 1).name);
     EXPECT_EQ(3, ch.entry(i + 1).hops);
   }
   char reply[CHF_REPLY_MAX + 1];
   bool changed;
   ch.command("get filter", reply, &changed);
-  EXPECT_STREQ("filter on, 5 of 8 entries, factory list", reply);
+  EXPECT_STREQ("filter on, 6 of 16 entries, factory list", reply);
 
   HopFilter hop;
   hop.begin();   // no /hopfilter
