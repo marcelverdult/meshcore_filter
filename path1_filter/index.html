@@ -1,0 +1,1132 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the open source MeshCore firmware">
+      
+      
+      
+        <link rel="canonical" href="https://meshcore-dev.github.io/meshcore/path1_filter/">
+      
+      
+        <link rel="prev" href="../packet_format/">
+      
+      
+        <link rel="next" href="../payloads/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Path1-Filter: Konzept - MeshCore Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#path1-filter-konzept" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MeshCore Docs" class="md-header__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshCore Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Path1-Filter: Konzept
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MeshCore Docs" class="md-nav__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    MeshCore Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli_commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequently Asked Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hop_filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hop-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kiss_modem_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MeshCore KISS Modem Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nrf52_power_management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nRF52 Power Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../number_allocations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Number Allocations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../packet_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packet Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path1-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path1-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#kurzfassung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kurzfassung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-ist-zustand-im-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Ist-Zustand im Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-regel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Regel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-folgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Folgen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-reihenfolge-zu-den-anderen-filtern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Reihenfolge zu den anderen Filtern
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-schalter-und-befehle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Schalter und Befehle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-speicherung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Speicherung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-kosten" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Kosten
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-offene-punkte-und-prufung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Offene Punkte und Prüfung
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../payloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payload Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qr_codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QR Codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../radio_presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio Presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stats_binary_frames/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stats Binary Frame Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminal_chat_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Chat CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#kurzfassung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kurzfassung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-ist-zustand-im-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Ist-Zustand im Code
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-regel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Regel
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-folgen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Folgen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-reihenfolge-zu-den-anderen-filtern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Reihenfolge zu den anderen Filtern
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-schalter-und-befehle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Schalter und Befehle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-speicherung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Speicherung
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-kosten" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Kosten
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-offene-punkte-und-prufung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Offene Punkte und Prüfung
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/meshcore-dev/meshcore/edit/main/docs/path1_filter.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="path1-filter-konzept">Path1-Filter: Konzept</h1>
+<p>Gilt für den Fork auf Basis <code>repeater-v1.19.0</code>. Code: <code>src/helpers/pathfilter/PathFilter.h</code> (Regel, Datei, Befehl, plattformfrei), <code>PathFilterNode.h/.cpp</code> (Datei und Anbindung), Einbindung in <code>examples/simple_repeater/MyMesh.cpp</code> (<code>allowPacketForward</code>). Host-Tests: <code>test/test_path_filter/</code> (Regel, Befehl, Datei) und <code>test/test_path_filter_mesh/</code> (echte <code>Mesh::onRecvPacket</code>: verarbeiten ja, weiterleiten nein). Die Befehle stehen in <a href="../cli_commands/">cli_commands.md</a>.</p>
+<h2 id="kurzfassung">Kurzfassung</h2>
+<p>Ein Schalter. Ist er an, leitet der Repeater kein Flood-Paket weiter, dessen Pfad-Hashes 1 Byte lang sind, unabhängig von der Hop-Zahl. Er verarbeitet das Paket aber selbst wie bisher (Anmeldung, Advert, Pfad-Antwort, ACK) und markiert es als gesehen. Nur der Hop-Filter verwirft ein Paket ganz. Ab Werk ist der Schalter aus. Befehl: <code>filter path1 on|off</code>, Zustand mit <code>filter path1</code> und am Ende von <code>get filter</code>.</p>
+<h2 id="1-ist-zustand-im-code">1. Ist-Zustand im Code</h2>
+<ul>
+<li>Die Hash-Größe legt der Absender fest: <code>getPathHashSize() = (path_len &gt;&gt; 6) + 1</code>, <code>getPathHashCount() = path_len &amp; 63</code> (<code>src/Packet.h</code>). Größe 1 heißt Bits 6 bis 7 von <code>path_len</code> gleich 0.</li>
+<li>Jeder Repeater hängt beim Weiterleiten seinen Hash in der Größe des Pakets an den Pfad (<code>Mesh::routeRecvPacket</code>). Die Größe bleibt also auf dem ganzen Weg die des Absenders.</li>
+<li><code>filterRecvFloodPacket</code> läuft vor <code>wasSeen</code>. Ein dort verworfenes Paket (Hop-Filter) wird nicht verarbeitet und nicht als gesehen markiert. Der Path1-Filter sitzt deshalb nicht dort: Er würde auch die lokale Verarbeitung sperren, zum Beispiel eine Flood-Anmeldung eines 1-Byte-Clients am Repeater selbst.</li>
+<li><code>Mesh::allowPacketForward</code> wird für Flood-Pakete nur aus <code>Mesh::routeRecvPacket</code> gefragt, und dort erst nach der lokalen Verarbeitung (Advert, ACK, Peer-Daten, Gruppendaten). Das Ergebnis <code>false</code> heißt nur: nicht weiterleiten, das Paket ist da schon verarbeitet und als gesehen markiert.</li>
+<li><code>allowPacketForward</code> wird auch für Direct-Pakete gefragt (Trace, Weiterleitung nach dem ersten Pfad-Eintrag). Der Filter prüft darum selbst auf Flood (<code>isRouteFlood</code>). Ein Zero-Hop-Paket (<code>advert.zerohop</code>) ist <code>ROUTE_TYPE_DIRECT</code> mit <code>path_len = 0</code> und läse sich als „Größe 1, 0 Einträge“: Eine Prüfung allein auf die Größe träfe es.</li>
+</ul>
+<h2 id="2-regel">2. Regel</h2>
+<p>Nicht weitergeleitet wird, wenn alle Punkte zutreffen:</p>
+<ol>
+<li>Hauptschalter an (<code>set filter on|off</code>), eigener Schalter an, Datei unbeschädigt.</li>
+<li>Flood-Paket (<code>isRouteFlood</code>, also auch <code>TRANSPORT_FLOOD</code>).</li>
+<li><code>getPathHashSize() == 1</code>, bei jeder Hop-Zahl, auch 0.</li>
+</ol>
+<p>Es wird nur <code>path_len</code> gelesen, nie der Pfad selbst. Direkte Pakete und Pakete mit Hash-Größe 2 oder 3 gehen durch. Der Filter wirkt nur auf die Weiterleitung fremder Fluten. Was dieser Repeater selbst sendet, prüft er nicht. Antworten auf Flood-Anfragen gehen in der Hash-Größe der Anfrage hinaus: Die Antwort auf eine 1-Byte-Anfrage ist wieder eine 1-Byte-Flut, die Nachbarn mit Filter nicht weitertragen.</p>
+<h2 id="3-folgen">3. Folgen</h2>
+<p>Weil die Absender meist mit 1 Byte senden und der Filter auch 0 Hops trifft, gilt bei eingeschaltetem Filter:</p>
+<ul>
+<li>Der Repeater trägt Fluten von Absendern mit 1-Byte-Hashes nicht mehr weiter, auch nicht die direkt vom Nachbarn. Sein Einzugsgebiet endet damit für solche Pakete an ihm.</li>
+<li>Er verarbeitet sie weiter: Adverts anderer Knoten lernt er, Flood-Anmeldungen und Anfragen an ihn werden beantwortet, Pfad-Antworten und ACKs kommen an.</li>
+<li>Weil er das Paket als gesehen markiert, trägt er es auch dann nicht weiter, wenn dieselbe Nachricht noch einmal ankommt. Kopien derselben Nachricht haben dieselbe Hash-Größe.</li>
+<li>Zero-Hop-Adverts und direkte Pakete bleiben unberührt.</li>
+<li>Der Filter trifft alle Absender mit 1-Byte-Hashes gleich. Einzelne Quellen sperrt der Hop-Filter, und der verwirft ganz.</li>
+</ul>
+<h2 id="4-reihenfolge-zu-den-anderen-filtern">4. Reihenfolge zu den anderen Filtern</h2>
+<table>
+<thead>
+<tr>
+<th>Stelle</th>
+<th>Filter</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filterRecvFloodPacket</code></td>
+<td>Hop-Filter</td>
+<td>Paket wird nicht verarbeitet, nicht weitergeleitet, nicht als gesehen markiert</td>
+</tr>
+<tr>
+<td><code>allowPacketForward</code>, vorletzte Prüfung</td>
+<td>Kanalfilter</td>
+<td>Paket wird verarbeitet, aber nicht weitergeleitet</td>
+</tr>
+<tr>
+<td><code>allowPacketForward</code>, letzte Prüfung</td>
+<td>Path1-Filter</td>
+<td>Paket wird verarbeitet, aber nicht weitergeleitet</td>
+</tr>
+</tbody>
+</table>
+<p>Der Path1-Filter fragt zuletzt, nach <code>flood.max</code>, Region, Schleifenerkennung und Kanalfilter. Sein Zähler zählt darum nur Pakete, die der Repeater sonst weitergeleitet hätte.</p>
+<h2 id="5-schalter-und-befehle">5. Schalter und Befehle</h2>
+<p>Der Path1-Filter hat einen eigenen Schalter und hängt zusätzlich am Hauptschalter <code>set filter on|off</code>. Sein Schalter folgt dem Hauptschalter nicht: <code>set filter on</code> schaltet ihn nie ein. Der Zustand des Hauptschalters wird bei jedem Paket vom Kanalfilter gelesen, es gibt keine zweite Kopie.</p>
+<table>
+<thead>
+<tr>
+<th>Befehl</th>
+<th>Antwort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter path1</code></td>
+<td><code>path1 filter off, 0 not forwarded</code>. Bei aktivem Schalter und ausgeschaltetem Hauptschalter: <code>path1 filter on (main switch off, not active), 0 not forwarded</code></td>
+</tr>
+<tr>
+<td><code>filter path1 on</code></td>
+<td><code>OK path1 filter on</code>. Ist der Hauptschalter aus, hängt <code>, but the main switch is off (set filter on)</code> an</td>
+</tr>
+<tr>
+<td><code>filter path1 off</code></td>
+<td><code>OK path1 filter off</code></td>
+</tr>
+<tr>
+<td><code>get filter</code></td>
+<td>Antwort von Kanalfilter und Hop-Filter, dahinter <code>; path1 on</code> oder <code>; path1 off</code> (<code>; path1 off, file damaged</code> bei beschädigter Datei)</td>
+</tr>
+</tbody>
+</table>
+<p>Zähler: nicht weitergeleitete Pakete seit dem Start (32 Bit, hört bei Überlauf auf zu zählen), nur in <code>filter path1</code> sichtbar, <code>clear stats</code> setzt ihn zurück. Er geht nicht in die Datei. Jede andere Eingabe nach <code>filter path1</code> ergibt <code>Err - filter path1 [on|off]</code>. Der Knoten fragt den Path1-Filter vor dem Kanalfilter, weil dieser jedes <code>filter ...</code> annimmt und mit seiner Hilfe beantwortet.</p>
+<h2 id="6-speicherung">6. Speicherung</h2>
+<p>Eigene Datei <code>/pathfilter</code>, Format <code>PSF1</code>, Version 1, genau 12 Byte: Magic (4), Version (1), Schalter (1), Reserve (2, 0), CRC-32 über die ersten 8 Byte (4, klein-endian). Die anderen Dateien bleiben unverändert.</p>
+<p>Fehlt die Datei, ist der Filter aus. Beschädigt (Filter aus, Repeater startet, Datei bleibt): andere Länge als 12, falsches Magic, andere Version, falscher CRC, Schalter größer 1, Reserve nicht 0. <code>filter path1</code> nennt die Art des Fehlers, <code>filter path1 off</code> lehnt ab, <code>filter path1 on</code> ersetzt die Datei.</p>
+<p>Geschrieben wird auf nRF52 und STM32 atomar über <code>/pathfilter.tmp</code> (Schreiben, Größe prüfen, umbenennen), auf ESP32 und RP2040 direkt, wie <code>/prefs.json</code>. Ein Schreibfehler meldet <code>Err - not saved (flash write failed), the change holds until reboot</code>.</p>
+<h2 id="7-kosten">7. Kosten</h2>
+<p>Ein Vergleich je Flood-Paket, kein Zugriff auf den Pfad, keine Entschlüsselung. RAM: ein Objekt mit Schalter, Fehlerkennung und 32-Bit-Zähler. Die Größen je Umgebung stehen in der README.</p>
+<h2 id="8-offene-punkte-und-prufung">8. Offene Punkte und Prüfung</h2>
+<ul>
+<li>Am Gerät nicht getestet: weder die Einbindung in <code>MyMesh.cpp</code> noch die Dateiablage im Flash.</li>
+<li>Es gibt keine Ausnahme für einzelne Absender oder Zero-Hop-Floods. Gewollt ist die pauschale Regel.</li>
+<li>Die zwei Zeilen in <code>MyMesh.cpp</code>, die den Filter fragen, sind im Host-Test von Hand nachgebaut, <code>MyMesh</code> selbst baut nicht auf dem Host. Die Regel und <code>Mesh::onRecvPacket</code> sind echter Code im Test.</li>
+<li>Host-Tests <code>pio test -e native</code> und <code>pio test -e native_asan</code>. <code>test_path_filter</code>: Größe 1, 2, 3 mit 0 bis 63 Hops, alle 256 Werte von <code>path_len</code>, alle 16 Payload-Typen, Flood, Transport-Flood, direkt (auch <code>path_len</code> 0), Schalter an und aus, Hauptschalter aus, Zähler, Befehlsparser, Datei (Layout, Rundreise, jede Fehlerart, jedes gekippte Bit, Heap-Puffer in genauer Größe), Zusammenspiel mit dem echten Kanalfilter. <code>test_path_filter_mesh</code>: Advert und Flood-ACK mit 1-Byte-Hashes werden verarbeitet und als gesehen markiert, aber nicht weitergeleitet; aus, Hauptschalter aus, Größe 2 und 3 werden weitergeleitet; Direct-Pakete nie betroffen; der Hop-Filter verwirft weiter ganz; Gegenprobe: derselbe Filter in <code>filterRecvFloodPacket</code> verliert das Advert, der Test sieht es.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
