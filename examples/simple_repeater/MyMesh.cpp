@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <helpers/chfilter/ChannelFilterNode.h>
 #include <helpers/hopfilter/HopFilterNode.h>
+#include <helpers/pathfilter/PathFilterNode.h>
 #include <helpers/sensors/LPPDataHelpers.h>
 #include <helpers/UTF8Helpers.h>
 
@@ -606,6 +607,10 @@ bool MyMesh::allowPacketForward(const mesh::Packet *packet) {
   }
   // channel filter, the last check: the hash byte first, the MAC only for a channel on the list
   if (chfilter_node::dropsPacket(packet)) return false;
+  // path1 filter, after it: a flood with 1 byte path hashes is not repeated, but the node has processed it before (Mesh
+  // asks allowPacketForward from routeRecvPacket, after the local handling). Floods only. Last, so it counts only a
+  // packet the node would have repeated.
+  if (pathfilter_node::blocksForward(packet)) return false;
   return true;
 }
 
@@ -1108,6 +1113,7 @@ void MyMesh::begin(FILESYSTEM *fs) {
   mesh::applyFactoryFloodMaxTypes(_prefs.flood_max_types, sizeof(_prefs.flood_max_types));
   chfilter_node::begin(_fs);   // /chfilter, or the factory list; never keeps the node from starting
   hopfilter_node::begin(_fs);  // /hopfilter, or filter on with an empty list; never keeps the node from starting
+  pathfilter_node::begin(_fs); // /pathfilter, or off; never keeps the node from starting
   // load persisted prefs
   _cli.loadPrefs(_fs);
   acl.load(_fs, self_id);
@@ -1358,6 +1364,7 @@ void MyMesh::clearStats() {
   ((SimpleMeshTables *)getTables())->resetStats();
   chfilter_node::clearStats();
   hopfilter_node::clearStats();
+  pathfilter_node::clearStats();
 }
 
 void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply) {
@@ -1448,9 +1455,14 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
     }
   } else if (hopfilter_node::command(_fs, command, reply, self_id.pub_key, neighbourKey, this)) {
     // hop filter: filter hop add|del|list (answered in reply). "set filter on|off" is taken here too and answered below
+  } else if (pathfilter_node::command(_fs, command, reply)) {
+    // path1 filter: filter path1 [on|off] (answered in reply)
   } else if (chfilter_node::command(_fs, command, reply)) {
     // channel filter: filter channel add|del|list, set filter on|off, get filter (answered in reply)
-    if (strncmp(command, "get filter", 10) == 0) hopfilter_node::appendSummary(reply, HPF_REPLY_MAX + 1);
+    if (strncmp(command, "get filter", 10) == 0) {
+      hopfilter_node::appendSummary(reply, HPF_REPLY_MAX + 1);
+      pathfilter_node::appendState(command, reply);
+    }
   } else{
     _cli.handleCommand(sender_timestamp, command, reply);  // common CLI commands
   }
