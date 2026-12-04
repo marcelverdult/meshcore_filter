@@ -48,7 +48,9 @@ The host test `test/test_update_defaults` runs this boot sequence on a stock 1.1
 `test/test_channel_filter` and `test/test_hop_filter` load files of the 1.18.0 based builds. The update from stock 1.18.0 was
 checked on hardware with the 1.18.0 based build on a Heltec V3 (stock 1.18.0 with `flood.max` 20, `flood.max.advert` 9
 and a changed name, then the fork flashed over it: `get flood.max` printed `> 20`, `get name` the changed name, `get radio`
-and `get tx` the old values). The 1.19.0 based build has not been flashed to a device yet.
+and `get tx` the old values). The update from the 1.18.0 based build to the 1.19.0 based build was checked on a RAK4631
+(4 Dec 2026): `ver` printed `v1.19.0`, `get radio` and `get tx` the old values, a `/hopfilter` with a rule of the old
+format and the saved channel list loaded unchanged, and new hop rules and `filter path1 on` were still set after a reboot.
 
 ```
 > get flood.max.type
