@@ -21,10 +21,11 @@ inline bool sx126xWakeUp(SX126x* radio) {
 // Full receiver reset for all SX126x-family chips (SX1262, SX1268, LLCC68, STM32WLx).
 // Warm sleep powers down analog, Calibrate(0x7F) refreshes ADC/PLL/image calibration,
 // then re-applies RX settings that calibration may reset.
-inline void sx126xResetAGC(SX126x* radio, bool rx_boost_gain) {
+// Returns false if the chip did not wake up and nothing was reset (the caller must not touch registers then).
+inline bool sx126xResetAGC(SX126x* radio, bool rx_boost_gain) {
   radio->sleep(true);
   radio->mod->hal->delayMicroseconds(1000);   // delay(1) in sleep() can be much shorter than 1 ms
-  if (!sx126xWakeUp(radio)) return;   // the next startReceive() wakes the chip again
+  if (!sx126xWakeUp(radio)) return false;   // the next startReceive() wakes the chip again
   radio->standby(RADIOLIB_SX126X_STANDBY_RC, false);   // already awake
 
   uint8_t calData = RADIOLIB_SX126X_CALIBRATE_ALL;
@@ -45,10 +46,5 @@ inline void sx126xResetAGC(SX126x* radio, bool rx_boost_gain) {
 #endif
   // always reapply: the gain may have been changed at runtime even when no build default is set
   radio->setRxBoostedGainMode(rx_boost_gain);
-#ifdef SX126X_REGISTER_PATCH
-  uint8_t r_data = 0;
-  radio->readRegister(0x8B5, &r_data, 1);
-  r_data |= 0x01;
-  radio->writeRegister(0x8B5, &r_data, 1);
-#endif
+  return true;
 }
