@@ -2,6 +2,7 @@
 #include "TxtDataHelpers.h"
 #include "Utils.h"
 #include "target.h"
+#include "CliStrict.h"   // numbers and on/off only when all of the text is understood
 #include <ctype.h>
 
 namespace {
@@ -120,7 +121,12 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set int.thresh ", 15) == 0) {
-    setIntThresh(atoi(&command[15]));
+    long thresh;
+    if (!cliParseInt(&command[15], 0, 255, &thresh)) {   // atoi wrapped around in the uint8_t: 300 became 44, abc became 0
+      strcpy(reply, "Error, must be 0-255");
+      return true;
+    }
+    setIntThresh((uint8_t)thresh);
     strcpy(reply, "OK");
     return true;
   }
@@ -130,7 +136,12 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set cad ", 8) == 0) {
-    setCadEnabled(memcmp(&command[8], "on", 2) == 0);
+    bool cad_on;
+    if (!cliParseOnOff(&command[8], &cad_on)) {   // the prefix test turned the check off for ON, onx and every other text
+      strcpy(reply, CLI_ERR_ON_OFF);
+      return true;
+    }
+    setCadEnabled(cad_on);
     strcpy(reply, "OK");
     return true;
   }
@@ -140,7 +151,11 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set radio.rxgain ", 17) == 0) {
-    bool enabled = memcmp(&command[17], "on", 2) == 0;
+    bool enabled;
+    if (!cliParseOnOff(&command[17], &enabled)) {   // nothing is stored for a text that is not on or off
+      strcpy(reply, CLI_ERR_ON_OFF);
+      return true;
+    }
     setRxGain(enabled);
     if (radio_driver.setRxBoostedGainMode(enabled)) {
       strcpy(reply, "OK");
@@ -155,7 +170,12 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set tx ", 7) == 0) {
-    setTxPower(atoi(&command[7]));
+    long dbm;
+    if (!cliParseInt(&command[7], CLI_TX_MIN_DBM, CLI_TX_MAX_DBM, &dbm)) {   // the range the legacy loader clamps to as well; nothing stored, the radio keeps its power
+      strcpy(reply, CLI_TX_ERROR);
+      return true;
+    }
+    setTxPower((int8_t)dbm);
     radio_driver.setTxPower(getTxPower());
     strcpy(reply, "OK");
     return true;
@@ -181,8 +201,11 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set agc.reset.interval ", 23) == 0) {
-    int secs = atoi(&command[23]);
-    secs = constrain(secs, 0, 255 * 4);
+    long secs;
+    if (!cliParseInt(&command[23], 0, 255 * 4, &secs)) {   // abc was 0 (off), 5000 was clamped to 1020, both answered OK
+      strcpy(reply, "Error, must be 0-1020");
+      return true;
+    }
     setAgcResetInt((uint16_t) secs);
     sprintf(reply, "OK - interval rounded to %d", (uint32_t) getAgcResetInt());
     return true;
@@ -194,9 +217,9 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
   }
   if (memcmp(command, "set path.hash.mode ", 19) == 0) {
     const char* config = command + 19;
-    uint8_t mode = atoi(config);
-    if (mode < 3) {
-      setHashMode(mode);
+    long mode = -1;
+    if (cliParseInt(config, 0, 2, &mode)) {   // atoi in a uint8_t: 256 and abc became 0 and were accepted
+      setHashMode((uint8_t)mode);
       strcpy(reply, "OK");
     } else {
       strcpy(reply, "Error, must be 0,1, or 2");
@@ -209,7 +232,12 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     return true;
   }
   if (memcmp(command, "set multi.acks ", 15) == 0) {
-    setMultiAcks(atoi(&command[15]));
+    long acks;
+    if (!cliParseInt(&command[15], 0, 1, &acks)) {   // no check at all before; the legacy loader clamps to 0..1 as well
+      strcpy(reply, "Error, must be 0-1");
+      return true;
+    }
+    setMultiAcks((uint8_t)acks);
     strcpy(reply, "OK");
     return true;
   }

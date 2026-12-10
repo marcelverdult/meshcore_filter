@@ -5,6 +5,7 @@
 #include "AdvertDataHelpers.h"
 #include "TxtDataHelpers.h"
 #include <RTClib.h>
+#include "CliStrict.h"   // numbers and on/off only when all of the text is understood
 
 #ifndef BRIDGE_MAX_BAUD
 #define BRIDGE_MAX_BAUD 115200
@@ -410,7 +411,7 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
         strcpy(reply, "Error, invalid policy");
       }
 #endif
-    } else if (memcmp(command, "powersaving on", 14) == 0) {
+    } else if (cliCmdIs(command, "powersaving", "on")) {   // "powersaving onx" was on as well
 #if defined(NRF52_PLATFORM)
       _prefs->powersaving_enabled = 1;
       savePrefs();
@@ -424,10 +425,12 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
 #else
       strcpy(reply, "Board not supported");
 #endif
-    } else if (memcmp(command, "powersaving off", 15) == 0) {
+    } else if (cliCmdIs(command, "powersaving", "off")) {
       _prefs->powersaving_enabled = 0;
       savePrefs();
       strcpy(reply, "off");
+    } else if (cliCmdHasArg(command, "powersaving")) {   // an argument that is neither on nor off: nothing changes
+      strcpy(reply, CLI_ERR_ON_OFF);
     } else if (memcmp(command, "powersaving", 11) == 0) {
       if (_prefs->powersaving_enabled) {
         strcpy(reply, "on");
@@ -461,12 +464,17 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
   const char* config = &command[4];
 
   if (memcmp(config, "allow.read.only ", 16) == 0) {
-    _prefs->allow_read_only = memcmp(&config[16], "on", 2) == 0;
+    bool read_only;
+    if (!cliParseOnOff(&config[16], &read_only)) {   // the prefix test took every text but "on..." for off
+      strcpy(reply, CLI_ERR_ON_OFF);
+      return;
+    }
+    _prefs->allow_read_only = read_only;
     savePrefs();
     strcpy(reply, "OK");
   } else if (memcmp(config, "flood.advert.interval ", 22) == 0) {
-    int hours = _atoi(&config[22]);
-    if ((hours > 0 && hours < 3) || (hours > 168)) {
+    long hours = 0;
+    if (!cliParseInt(&config[22], 0, 168, &hours) || (hours > 0 && hours < 3)) {   // "abc" and "-1" were 0 and OK
       strcpy(reply, "Error: interval range is 3-168 hours");
     } else {
       _prefs->flood_advert_interval = (uint8_t)(hours);
@@ -475,8 +483,8 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
       strcpy(reply, "OK");
     }
   } else if (memcmp(config, "advert.interval ", 16) == 0) {
-    int mins = _atoi(&config[16]);
-    if ((mins > 0 && mins < MIN_LOCAL_ADVERT_INTERVAL) || (mins > 240)) {
+    long mins = 0;
+    if (!cliParseInt(&config[16], 0, 240, &mins) || (mins > 0 && mins < MIN_LOCAL_ADVERT_INTERVAL)) {
       sprintf(reply, "Error: interval range is %d-240 minutes", MIN_LOCAL_ADVERT_INTERVAL);
     } else {
       _prefs->advert_interval = (uint8_t)(mins / 2);
@@ -542,27 +550,42 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
       strcpy(reply, "Error, bad chars");
     }
   } else if (memcmp(config, "repeat ", 7) == 0) {
-    _prefs->disable_fwd = memcmp(&config[7], "off", 3) == 0;
+    bool repeat_on;
+    if (!cliParseOnOff(&config[7], &repeat_on)) {   // the prefix test left repeat on for OFF and turned it off for offxyz
+      strcpy(reply, CLI_ERR_ON_OFF);
+      return;
+    }
+    _prefs->disable_fwd = !repeat_on;
     savePrefs();
     strcpy(reply, _prefs->disable_fwd ? "OK - repeat is now OFF" : "OK - repeat is now ON");
   } else if (memcmp(config, "lat ", 4) == 0) {
-    _prefs->node_lat = atof(&config[4]);
+    double degrees;
+    if (!cliParseDecimal(&config[4], CLI_LAT_MIN_DEG, CLI_LAT_MAX_DEG, &degrees)) {   // atof: abc was 0, 520.1 was stored
+      strcpy(reply, CLI_LAT_ERROR);
+      return;
+    }
+    _prefs->node_lat = degrees;
     _prefs->getGpsPrefs()->applyGuardReference(*_sensors);
     savePrefs();
     strcpy(reply, "OK");
   } else if (memcmp(config, "lon ", 4) == 0) {
-    _prefs->node_lon = atof(&config[4]);
+    double degrees;
+    if (!cliParseDecimal(&config[4], CLI_LON_MIN_DEG, CLI_LON_MAX_DEG, &degrees)) {
+      strcpy(reply, CLI_LON_ERROR);
+      return;
+    }
+    _prefs->node_lon = degrees;
     _prefs->getGpsPrefs()->applyGuardReference(*_sensors);
     savePrefs();
     strcpy(reply, "OK");
   } else if (memcmp(config, "flood.max.unscoped ", 19) == 0) {
-    uint8_t m = atoi(&config[19]);
-    if (m <= 64) {
-      _prefs->flood_max_unscoped = m;
+    long m;
+    if (cliParseInt(&config[19], 0, 64, &m)) {   // atoi in a uint8_t: abc was 0, 320 was 64, -1 was 255
+      _prefs->flood_max_unscoped = (uint8_t)m;
       savePrefs();
       strcpy(reply, "OK");
     } else {
-      strcpy(reply, "Error, max 64");
+      strcpy(reply, CLI_ERR_HOPS);
     } 
   } else if (memcmp(config, "flood.max.type ", 15) == 0) {
     uint8_t type, hops;
@@ -579,22 +602,22 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
       strcpy(reply, "OK");
     }
   } else if (memcmp(config, "flood.max.advert ", 17) == 0) {
-    uint8_t m = atoi(&config[17]);
-    if (m <= 64) {
-      _prefs->flood_max_advert = m;
+    long m;
+    if (cliParseInt(&config[17], 0, 64, &m)) {   // atoi in a uint8_t: abc was 0, 320 was 64, -1 was 255
+      _prefs->flood_max_advert = (uint8_t)m;
       savePrefs();
       strcpy(reply, "OK");
     } else {
-      strcpy(reply, "Error, max 64");
+      strcpy(reply, CLI_ERR_HOPS);
     }
   } else if (memcmp(config, "flood.max ", 10) == 0) {
-    uint8_t m = atoi(&config[10]);
-    if (m <= 64) {
-      _prefs->flood_max = m;
+    long m;
+    if (cliParseInt(&config[10], 0, 64, &m)) {   // atoi in a uint8_t: abc was 0, 320 was 64, -1 was 255
+      _prefs->flood_max = (uint8_t)m;
       savePrefs();
       strcpy(reply, "OK");
     } else {
-      strcpy(reply, "Error, max 64");
+      strcpy(reply, CLI_ERR_HOPS);
     }
   } else if (memcmp(config, "owner.info ", 11) == 0) {
     config += 11;
