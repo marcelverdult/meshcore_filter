@@ -2,6 +2,10 @@
 
 This document provides an overview of CLI commands that can be sent to MeshCore Repeaters, Room Servers and Sensors.
 
+**Setters are strict (this fork).** A `set` command for a number or on/off takes what stock takes with the same meaning and answers an error, without storing anything, for the rest: text that is not a number, an overflow, a value outside the range of the setting, and input that stock read differently from what was typed.
+Taken as in stock: `set tx 20.0` (20), `set repeat ON`, `On`, `1`, `true` (on; `OFF`, `0`, `false` are taken as off, where stock left repeat on), `set lat 5.35e1` (53.5), `set agc.reset.interval 5000` (limited to 1020, the reply shows the value), `powersaving status`.
+Refused: `set tx 20.5` (stock stored 20), `set tx 31` and `-10` (outside -9..30), `set lat 53,5` (stock read 53, use a decimal point), `set cad ON` and `set cad 1` (stock turned it off), `set multi.acks 2` (0 or 1), `set agc.reset.interval -5`, `powersaving ON`.
+
 ## Navigation
 
 - [Operational](#operational)
