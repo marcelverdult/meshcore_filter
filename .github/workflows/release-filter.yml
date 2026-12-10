@@ -1,0 +1,178 @@
+name: Build Filter Release
+
+# Builds every repeater env of the fork (plain, bridge_espnow, bridge_rs232, ethernet, ...) in
+# parallel chunks and uploads the files plus SHA256SUMS to the GitHub release of the tag.
+# A tag push "repeater-v1.20.0-filter1" creates a draft release if there is none yet.
+# Run it by hand to rebuild a release or to add only the files it is missing.
+
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - 'repeater-v*-filter*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. repeater-v1.19.0-filter1'
+        required: true
+      ref:
+        description: 'Commit or branch to build (empty = the tag)'
+        required: false
+        default: ''
+      only_missing:
+        description: 'Build only envs that have no file in the release yet'
+        type: boolean
+        default: true
+      envs:
+        description: 'Space separated envs (empty = all repeater envs)'
+        required: false
+        default: ''
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.matrix.outputs.chunks }}
+      version: ${{ steps.matrix.outputs.version }}
+      ref: ${{ steps.matrix.outputs.ref }}
+    steps:
+
+      - name: Clone Repo
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || env.TAG }}
+
+      - name: Install PlatformIO
+        run: |
+          pip install --upgrade platformio
+
+      - name: Make Matrix
+        id: matrix
+        env:
+          ONLY_MISSING: ${{ inputs.only_missing }}
+          ENVS: ${{ inputs.envs }}
+        run: |
+          VERSION="${TAG#repeater-}"
+          ARGS=(--version "$VERSION" --only "$ENVS")
+          if [ "$ONLY_MISSING" == "true" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            gh release view "$TAG" --json assets -q '.assets[].name' > existing.txt
+            ARGS+=(--existing existing.txt)
+          fi
+          pio project config --json-output > config.json
+          CHUNKS=$(python3 .github/scripts/release_matrix.py "${ARGS[@]}" < config.json)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "ref=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+          echo "chunks=$CHUNKS" >> $GITHUB_OUTPUT
+          echo "$CHUNKS" | python3 -c "import json,sys; [print(c['name'], c['envs']) for c in json.load(sys.stdin)]"
+
+  build:
+    needs: matrix
+    if: needs.matrix.outputs.chunks != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chunk: ${{ fromJson(needs.matrix.outputs.chunks) }}
+    name: build ${{ matrix.chunk.name }}
+    steps:
+
+      - name: Clone Repo
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.matrix.outputs.ref }}
+
+      - name: Setup Build Environment
+        uses: ./.github/actions/setup-build-environment
+
+      - name: Cache PlatformIO Packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.platformio/packages
+          key: pio-packages-${{ matrix.chunk.platform }}-${{ hashFiles('platformio.ini', 'variants/**/platformio.ini') }}
+          restore-keys: pio-packages-${{ matrix.chunk.platform }}-
+
+      # build.sh names files <env>-<version>-<short hash>; 8 digits like the local builds
+      - name: Build Firmwares
+        env:
+          FIRMWARE_VERSION: ${{ needs.matrix.outputs.version }}
+          ENVS: ${{ matrix.chunk.envs }}
+        run: |
+          git config core.abbrev 8
+          mkdir -p dist
+          : > failed.txt
+          for env in $ENVS; do
+            echo "::group::$env"
+            if bash build.sh build-firmware "$env"; then
+              cp out/* dist/
+            else
+              echo "::error::$env failed to build"
+              echo "$env" >> failed.txt
+            fi
+            echo "::endgroup::"
+          done
+          mv failed.txt dist/failed-${{ matrix.chunk.name }}.txt
+
+      - name: Upload Workflow Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.chunk.name }}
+          path: dist
+
+  release:
+    needs: [matrix, build]
+    if: always() && needs.matrix.result == 'success' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: dist
+
+      - name: Upload To Release
+        run: |
+          mkdir -p dist
+          cat dist/failed-*.txt 2>/dev/null | sort > failed.txt || true
+          rm -f dist/failed-*.txt
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --draft --verify-tag --title "Repeater Firmware ${{ needs.matrix.outputs.version }}" --notes ""
+          fi
+          if [ -n "$(ls dist)" ]; then
+            gh release upload "$TAG" dist/* --clobber
+          fi
+
+      - name: Update SHA256SUMS
+        run: |
+          mkdir -p all
+          gh release download "$TAG" --dir all --pattern '*' --skip-existing
+          rm -f all/SHA256SUMS
+          (cd all && sha256sum * | sort -k2) > SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber
+
+      - name: Summary
+        run: |
+          {
+            echo "### $TAG"
+            echo "Built at \`${{ needs.matrix.outputs.ref }}\`: $(ls dist | wc -l) files uploaded, SHA256SUMS has $(wc -l < SHA256SUMS) lines."
+            if [ -s failed.txt ]; then
+              echo "Failed envs:"
+              sed 's/^/- /' failed.txt
+            else
+              echo "No env failed."
+            fi
+          } >> $GITHUB_STEP_SUMMARY
+          cat $GITHUB_STEP_SUMMARY
