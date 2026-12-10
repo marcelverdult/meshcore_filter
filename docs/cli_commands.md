@@ -313,6 +313,39 @@ Refer to the node's manual for the correct settings to use.
 
 ---
 
+#### RX power saving (RXPS)
+**Usage:**
+- `get radio.rxps`
+- `set radio.rxps <mode>`
+
+**Parameters:**
+- `mode`:
+  - `off`: continuous receive. The stored level stays.
+  - `on`: duty cycle with the stored level and preamble.
+  - `conservative` (level 3), `balanced` (level 6), `max` (level 8): preset levels. `max preamble 16|32` sets the preamble too.
+  - `level <1-8> [preamble 16|32]`, or the level alone (`set radio.rxps 4`): level 1 listens longest and sleeps least, level 8 sleeps most.
+  - `<rx_us> <sleep_us>`: manual window and sleep time in microseconds. Accepted only if the periods fit the datasheet timer
+    rule at the current spreading factor and bandwidth, otherwise the reply is `ERROR: <rx> <sleep> is outside the datasheet timing, not allowed`.
+
+**Default:** `off`
+
+**Notes:**
+- Supported on SX1262 and LR1110 boards. On other boards `get` shows `supported=no`. Boards with an STM32WL (Wio-E5 mini, Nucleo WL55) are built without RXPS, there the command is not found.
+- The radio sleeps between receive windows, so a packet with a preamble shorter than the windows needs can be missed. `catch=` in the `get` reply is the number of preamble symbols the node needs to hear. Compare it with the preamble your mesh uses (16 symbols is the MeshCore default).
+- A level is stored as a level, not as periods: the periods follow the radio parameters. After `set radio` to a spreading factor or bandwidth that the stored level does not fit, the reply says so and the repeater listens continuous after the reboot.
+- The setting survives a reboot (keys `rxps_*` in `/prefs.json`). Firmware without RXPS skips those keys.
+- Based on the RX duty cycle of the IoTThinks MeshCore PowerSaving firmware (Jarosław Domański, MIT).
+
+**Example:**
+```
+> set radio.rxps balanced
+OK - on,level=6,preamble=16,rx=25313,sleep=11882
+> set radio.rxps off
+OK - off,level=6,preamble=16,rx=25313,sleep=11882
+```
+
+---
+
 #### View or change the LoRa FEM receive-path gain state on supported boards
 **Usage:**
 - `get radio.fem.rxgain`

@@ -14,9 +14,12 @@ stock node: no packet type, field or frame is added.
 | Path1 filter | A repeater does not forward flood packets with 1 byte path hashes, but still processes them itself. Off at the factory. |
 | `flood.max.type` | A hop limit per packet type, next to the stock `flood.max`, `flood.max.unscoped` and `flood.max.advert`. |
 | Factory values | `flood.max.type` starts with `req`, `response` and `anonreq` at 5 hops, the channel filter starts on with a list of 6 channels, the hop filter starts on with an empty list, the path1 filter starts off. |
+| RX power saving (RXPS) | `set radio.rxps` lets an SX1262 or LR1110 radio sleep between short receive windows. Off at the factory, not available on STM32WL boards (Wio-E5 mini, Nucleo WL55). |
+| Strict setters | `set` commands for numbers (among others `tx`, `lat`, `lon`, `flood.max`, `flood.max.unscoped`, `flood.max.advert`, `flood.advert.interval`, `advert.interval`, `int.thresh`, `agc.reset.interval`, `path.hash.mode`, `multi.acks`, `repeat`, `allow.read.only`, `powersaving`) refuse a value that is not a plain number inside the range of the setting. The stock commands take garbage as 0. |
+| Robustness fixes | `/prefs.json` is written through a temporary file and a rename on nRF52 and STM32. The nRF52 USB serial port no longer stalls the main loop with no terminal attached. The nRF52 clock and uptime do not jump when the 32-bit `millis()` wraps after 48.5 days. The nRF52 signature check refuses an all-zero key before the CC310 sees it. SX126x boards wake the chip before the AGC reset, and the AGC lockup register (0x8B5) is set on every SX1262 board and survives the radio sleep. |
 | CC310 fix | The workaround of [meshcore-dev/MeshCore PR 3849](https://github.com/meshcore-dev/MeshCore/pull/3849) (commit `7d9508c1`, cherry-picked from `ab7b5d87`): on nRF52 boards with the CC310 crypto unit, a mutex can stay locked after a failed signature check. `src/Identity.cpp` unlocks it. Stock 1.19.0 has this fix as well (merged with the 1.19.0 update). |
 
-Everything else behaves as in stock 1.19.0, including every other default value.
+Everything else behaves as in stock 1.19.0, including every other default value. RXPS and the stricter number checks are the exceptions that change how a command behaves, see the next sections.
 
 ### Factory values, stock against this fork
 
@@ -28,6 +31,7 @@ Only values that differ are listed. All other stock values stay.
 | Channel filter (`set filter`, file `/chfilter`) | does not exist | on; `#wardriving` not forwarded, `#bots`, `#bot`, `#wetter`, `#test`, `#ping` forwarded up to 3 hops |
 | Hop filter (file `/hopfilter`) | does not exist | on, list empty (drops nothing) |
 | Path1 filter (file `/pathfilter`) | does not exist | off |
+| RXPS (`radio.rxps`) | command does not exist | off |
 
 ### Updating an existing repeater
 
@@ -37,6 +41,7 @@ A repeater that runs stock 1.19.0 (or 1.18.0) and gets this firmware keeps its o
   `flood.max.unscoped`, `flood.max.advert`, `tx` and every other stored value stay as they are.
 * There is no `/chfilter`, `/hopfilter` or `/pathfilter` yet, so the channel filter starts with its factory list, the hop
   filter starts empty and the path1 filter starts off. The files are written with the first change of a list or of a switch.
+* The stock `/prefs.json` has no `rxps_*` keys either, so RXPS stays off. The update never switches it on and moves no other value.
 * Exception: a `/prefs.json` that already has the key `f_max_pt` keeps it, also when it is empty (`set flood.max.type <type> off`
   for every type leaves an empty list, and it stays empty).
 
@@ -65,7 +70,7 @@ Flashing stock over this firmware works without erasing anything. Stock does not
 and `/pathfilter` (no code in stock opens them), so they stay on the flash unread. Stock reads `/prefs.json` with the key
 `f_max_pt` in it and skips the key. Checked on a Heltec V3 with stock 1.18.0 flashed over the 1.18.0 based build: `ver`,
 `get name`, `get flood.max`, `get flood.max.advert`, `get radio` and `get tx` printed the values that were set, and
-`get filter` printed `??: filter`. The `erase` command removes the files with the rest of the file system.
+`get filter` printed `??: filter`. The same holds for the `rxps_*` keys that are written at the end of the `radio` object: stock skips them (host test `test/test_rxps_prefs`, `WayBackToStockIgnoresTheRxpsKeysAndKeepsTheRest`; not tried with the stock firmware on a board). The `erase` command removes the files with the rest of the file system.
 
 Going back to an earlier build of this fork that holds only 8 channels is different: a `/chfilter` with more than 8
 entries is a damaged file for that build, so its channel filter starts off (the repeater starts anyway), and a
@@ -87,6 +92,23 @@ type. The strictest of all applying limits wins (`flood.max`, `flood.max.unscope
 > req:5 response:5 anonreq:5
 > set flood.max.type grpdata 4
 OK
+```
+
+**`set radio.rxps <mode>`** and **`get radio.rxps`**
+
+RX power saving puts the radio to sleep between short receive windows. A packet is still caught when its preamble is long
+enough for the windows, so a node that listens like this can miss a packet that a node with continuous receive hears. It is off at the factory.
+Only the guarded levels 1 to 8 exist, and manual periods are accepted only inside the datasheet timing. Boards with an
+SX1262 or an LR1110 have it, boards with an SX1276 do not and STM32WL boards (Wio-E5 mini, Nucleo WL55) are built without it
+(the command is not found there). `mode` is `off`, `on`, `conservative`, `balanced`, `max`, `level <1-8> [preamble 16|32]` or
+`<rx_us> <sleep_us>`. The setting is saved and applied at once. It is described in
+[docs/cli_commands.md](docs/cli_commands.md#rx-power-saving-rxps).
+
+```
+> set radio.rxps balanced
+OK - on,level=6,preamble=16,rx=25313,sleep=11882
+> get radio.rxps
+> desired=on,effective=armed,supported=yes,err=0,fail=0,level=6,catch=10.2,preamble=16,rx=25313,sleep=11882
 ```
 
 **`filter channel add <#name> [hops <N>]`**, **`filter channel del <#name>`**, **`filter channel list [page]`**
