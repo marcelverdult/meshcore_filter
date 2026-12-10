@@ -24,9 +24,10 @@ std::string numberOrError(bool ok, long v) { return ok ? "stored " + std::to_str
 std::string boolOrError(bool ok, bool on) { return ok ? (on ? "ON" : "OFF") : "refused"; }
 
 // what the setter does now (the same calls as CommonRadioPrefs.cpp and CommonCLI.cpp)
-std::string nowTx(const char* a) { long v; return numberOrError(cliParseInt(a, CLI_TX_MIN_DBM, CLI_TX_MAX_DBM, &v), v); }
-std::string nowAgc(const char* a) { long v; return numberOrError(cliParseIntClampHigh(a, 0, 255 * 4, &v), v); }
-std::string nowMultiAcks(const char* a) { long v; return numberOrError(cliParseInt(a, 0, 1, &v), v); }
+// parse first, then read v: the order of function arguments is unspecified (GCC reads v before the parse)
+std::string nowTx(const char* a) { long v = 0; bool ok = cliParseInt(a, CLI_TX_MIN_DBM, CLI_TX_MAX_DBM, &v); return numberOrError(ok, v); }
+std::string nowAgc(const char* a) { long v = 0; bool ok = cliParseIntClampHigh(a, 0, 255 * 4, &v); return numberOrError(ok, v); }
+std::string nowMultiAcks(const char* a) { long v = 0; bool ok = cliParseInt(a, 0, 1, &v); return numberOrError(ok, v); }
 std::string nowRepeat(const char* a) { bool on = false; bool ok = cliParseRepeat(a, &on); return boolOrError(ok, on); }
 std::string nowCad(const char* a) { bool on = false; bool ok = cliParseOnOff(a, &on); return boolOrError(ok, on); }
 std::string nowLat(const char* a) {
