@@ -1,6 +1,7 @@
 
 #define RADIOLIB_STATIC_ONLY 1
 #include "RadioLibWrappers.h"
+#include "../MillisElapsed.h"
 
 #define STATE_IDLE       0
 #define STATE_RX         1
@@ -135,7 +136,7 @@ void RadioLibWrapper::noiseFloorCalibCheck() {
       requestRestartRecv();
     }
   } else if (_rx_ps_enabled && _rx_ps_armed && state == STATE_RX &&
-             (_nf_last_calib == 0 || now - _nf_last_calib >= NF_CALIB_INTERVAL_MS) &&
+             (_nf_last_calib == 0 || millisElapsed(now, _nf_last_calib) >= NF_CALIB_INTERVAL_MS) &&
              !isPacketPendingOrReceiving()) {
     _nf_calib_active = true;
     _nf_calib_deadline = now + NF_CALIB_TIMEOUT_MS;

@@ -24,6 +24,7 @@
 #include "tusb.h"
 #include "FreeRTOS.h"
 #include "task.h"
+#include "../MillisElapsed.h"
 
 #ifndef MC_USB_DEFER_PER_MS
 #define MC_USB_DEFER_PER_MS 8u
@@ -56,7 +57,7 @@ uint32_t __wrap_tud_cdc_n_write(uint8_t itf, const void* buffer, uint32_t bufsiz
     usb_wait_since = now;
     return n;
   }
-  if ((uint32_t)(now - usb_wait_since) < MC_USB_STALL_MS) return n;
+  if (millisElapsed(now, usb_wait_since) < MC_USB_STALL_MS) return n;   // also across the millis() wrap of nRF52
   usb_stalled = true;
   usb_waiting = false;
   return bufsize;   // drop the rest, the caller sees a complete write
