@@ -57,7 +57,13 @@ TEST(CliStrictInt, NothingElseMayFollowOrPrecede) {
   EXPECT_TRUE(badInt("5x", 0, 64));
   EXPECT_TRUE(badInt("x5", 0, 64));
   EXPECT_TRUE(badInt("5 6", 0, 64));
-  EXPECT_TRUE(badInt("5.0", 0, 64));
+  EXPECT_TRUE(badInt("5.5", 0, 64));       // atoi gave 5 and dropped the half
+  EXPECT_TRUE(badInt("5.01", 0, 64));
+  EXPECT_TRUE(badInt("5.0x", 0, 64));
+  EXPECT_TRUE(badInt(".0", 0, 64));
+  EXPECT_TRUE(okInt("5.0", 0, 64, 5));      // the same number as atoi read
+  EXPECT_TRUE(okInt("5.", 0, 64, 5));
+  EXPECT_TRUE(okInt("20.00", 0, 64, 20));
   EXPECT_TRUE(badInt("5,0", 0, 64));
   EXPECT_TRUE(badInt("0x10", 0, 64));
   EXPECT_TRUE(badInt("1e1", 0, 64));
@@ -241,8 +247,8 @@ TEST(CliStrictDecimal, LimitsAndTextsOfTheSetters) {
   EXPECT_TRUE(okDec("91", CLI_LON_MIN_DEG, CLI_LON_MAX_DEG, 91));
   EXPECT_TRUE(badDec("-181", CLI_LON_MIN_DEG, CLI_LON_MAX_DEG));
   EXPECT_TRUE(badDec("52,01", CLI_LON_MIN_DEG, CLI_LON_MAX_DEG));
-  EXPECT_STREQ(CLI_LAT_ERROR, "Error, lat -90..90");
-  EXPECT_STREQ(CLI_LON_ERROR, "Error, lon -180..180");
+  EXPECT_STREQ(CLI_LAT_ERROR, "Error, lat -90..90, decimal point");
+  EXPECT_STREQ(CLI_LON_ERROR, "Error, lon -180..180, decimal point");
 }
 
 TEST(CliStrictDecimal, OnlyPlainDecimalNumbers) {
@@ -251,7 +257,10 @@ TEST(CliStrictDecimal, OnlyPlainDecimalNumbers) {
   EXPECT_TRUE(badDec(".", -90, 90));
   EXPECT_TRUE(badDec("-", -90, 90));
   EXPECT_TRUE(badDec("+.", -90, 90));
-  EXPECT_TRUE(badDec("1e1", -90, 90));        // an exponent is not a coordinate; strtod would read 10
+  EXPECT_TRUE(badDec("1e", -90, 90));
+  EXPECT_TRUE(badDec("1e+", -90, 90));
+  EXPECT_TRUE(badDec("1e1x", -90, 90));
+  EXPECT_TRUE(badDec("1e9999", -90, 90));
   EXPECT_TRUE(badDec("0x10", -90, 90));       // hex: strtod of the C library would read 16
   EXPECT_TRUE(badDec("inf", -90, 90));
   EXPECT_TRUE(badDec("-inf", -90, 90));

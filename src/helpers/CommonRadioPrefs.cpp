@@ -255,7 +255,7 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
   }
   if (memcmp(command, "set agc.reset.interval ", 23) == 0) {
     long secs;
-    if (!cliParseInt(&command[23], 0, 255 * 4, &secs)) {   // abc was 0 (off), 5000 was clamped to 1020, both answered OK
+    if (!cliParseIntClampHigh(&command[23], 0, 255 * 4, &secs)) {   // abc was 0 (off), -5 was 0; 5000 is 1020 as in Stock, the reply shows it
       strcpy(reply, "Error, must be 0-1020");
       return true;
     }

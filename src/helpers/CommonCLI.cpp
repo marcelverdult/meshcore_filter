@@ -430,8 +430,8 @@ void CommonCLI::handleCommand(uint32_t sender_timestamp, char* command, char* re
       _prefs->powersaving_enabled = 0;
       savePrefs();
       strcpy(reply, "off");
-    } else if (cliCmdHasArg(command, "powersaving")) {   // an argument that is neither on nor off: nothing changes
-      strcpy(reply, CLI_ERR_ON_OFF);
+    } else if (cliCmdHasArg(command, "powersaving") && !cliCmdIsStatus(command, "powersaving")) {   // neither on, off nor status: nothing changes
+      strcpy(reply, "Error, on, off or status");
     } else if (memcmp(command, "powersaving", 11) == 0) {
       if (_prefs->powersaving_enabled) {
         strcpy(reply, "on");
@@ -552,7 +552,7 @@ void CommonCLI::handleSetCmd(uint32_t sender_timestamp, char* command, char* rep
     }
   } else if (memcmp(config, "repeat ", 7) == 0) {
     bool repeat_on;
-    if (!cliParseOnOff(&config[7], &repeat_on)) {   // the prefix test left repeat on for OFF and turned it off for offxyz
+    if (!cliParseRepeat(&config[7], &repeat_on)) {   // the prefix test left repeat on for every text but off..., offxyz turned it off
       strcpy(reply, CLI_ERR_ON_OFF);
       return;
     }
