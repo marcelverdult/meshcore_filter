@@ -1,8 +1,12 @@
 #pragma once
 #include "ConfigSerializer.h"
 #include "KeyValueStore.h"
+#include "radiolib/RXPowerSaving.h"   // RXPS, taken from IoTThinks/MeshCore Dev-PS18 (MIT, Jaroslaw Domanski)
 
 class CommonRadioPrefs : public ConfigSerializer, public KeyValueStore {
+  // RXPS. The radio parameters the periods were last calculated for (a temporary radio set may differ from the prefs)
+  uint8_t _active_sf = 0;
+  float _active_bw = 0;
 protected:
   CommonRadioPrefs() { }
 public:
@@ -56,6 +60,15 @@ public:
 
   virtual uint8_t getFEMTxGain() const = 0;
   virtual void setFEMTxGain(uint8_t g) = 0;
+
+  // RXPS. A prefs class that stores a RxPowerSavingConfig returns it; the others keep nullptr and answer
+  // "Error: unsupported" to the CLI. Standard of the config is off (enabled = 0).
+  virtual RxPowerSavingConfig* getRxPowerSavingConfig() { return nullptr; }
+  // Hands the stored config to the radio for these radio parameters (start, temporary radio params, their revert).
+  // The stored config is not changed: a level keeps its level, the periods are calculated for sf/bw on a copy.
+  // False when RXPS is on in the config but the radio cannot run it at sf/bw (it then listens continuously).
+  bool applyRxPowerSaving(uint8_t sf, float bw);
+  bool isRxPowerSavingCalibrationActive() const;
 
   bool handleCommand(const char* command, uint32_t sender_timestamp, char* reply);
 

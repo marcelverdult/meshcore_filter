@@ -82,6 +82,9 @@ public:
   uint8_t loop_detect = 0;
   uint8_t cad_enabled = 0;      // hardware Channel Activity Detection before TX (boolean)
   uint8_t extra_sf[4];
+  // RXPS (RX duty cycle), see src/helpers/radiolib/RXPowerSaving.h. Standard OFF: a /prefs.json or /com_prefs without
+  // the rxps_* keys keeps it off, so an update from Stock or from an earlier build of this fork never turns it on.
+  RxPowerSavingConfig rxps;
 
 private:
   class RadioPrefs : public CommonRadioPrefs {
@@ -106,9 +109,24 @@ private:
       def("hash_mode", _parent->path_hash_mode);
       def("multi_ack", _parent->multi_acks);
       def("extra_sf", (void *) _parent->extra_sf, sizeof(_parent->extra_sf));
+      // RXPS, same keys as the IoTThinks fork
+      def("rxps_en", _parent->rxps.enabled);
+      def("rxps_rx_us", _parent->rxps.rx_us);
+      def("rxps_sleep_us", _parent->rxps.sleep_us);
+      defRxpsByte("rxps_level", _parent->rxps.level);
+      defRxpsByte("rxps_preamble", _parent->rxps.preamble);
+    }
+    // RXPS: a level or preamble past 255 in a hand-edited /prefs.json would wrap in the uint8_t (257 is level 1,
+    // armed). Read it wide; anything out of range becomes 255, which normalizeRxPowerSavingConfig refuses (continuous RX).
+    // The file format stays the same (a plain decimal number).
+    void defRxpsByte(const char* key, uint8_t& value) {
+      uint32_t wide = value;
+      def(key, wide);
+      value = wide > 255 ? 255 : (uint8_t)wide;
     }
   public:
     RadioPrefs(NodePrefs* parent) : _parent(parent) { }
+    RxPowerSavingConfig* getRxPowerSavingConfig() override { return &_parent->rxps; }   // RXPS
     // CommonRadioPrefs interface
     float getFreq() const override { return _parent->freq; }
     void setFreq(float f) override { _parent->freq = f; markDirty(); }
@@ -272,6 +290,7 @@ protected:
 
 public:
   NodePrefs() : ConfigSerializer(), bridge(this), gps(this), radio(this), power(this), repeat(this), room(this), custom(&radio) {
+    rxps.enabled = 0;   // RXPS off until set radio.rxps says otherwise
     node_name[0] = 0;
     password[0] = 0;
     guest_password[0] = 0;
@@ -283,6 +302,7 @@ public:
   }
 
   CommonRadioPrefs* getRadioPrefs() { return &radio; }
+  const CommonRadioPrefs* getRadioPrefs() const { return &radio; }   // RXPS, for the const hasPendingWork()
   CommonGpsPrefs* getGpsPrefs() { return &gps; }
   KeyValueStore* getCustom() { return &custom; }
 

@@ -3,6 +3,9 @@
 #include <RadioLib.h>
 #include "MeshCore.h"
 
+// RXPS taken from github.com/IoTThinks/MeshCore Dev-PS18 257ee7d6 (MIT, Copyright 2026 Jaroslaw Domanski, github.com/Dom4n), guarded levels 1-8 only
+#include "SX1262RxPowerSaving.h"   // SX1262SymbolTimeout
+
 #ifndef SX126X_REGISTER_PATCH
   #define SX126X_REGISTER_PATCH 1
 #endif
@@ -15,6 +18,26 @@ class CustomSX1262 : public SX1262 {
 
   public:
     CustomSX1262(Module *mod) : SX1262(mod) { }
+
+    // RXPS
+    // The sleep -> RX transition RadioLib subtracts from a duty-cycle sleep.
+    // Protected in the RadioLib base, so the RXPS layer reads it through here.
+    uint32_t getTcxoDelay() const { return tcxoDelay; }
+    // False for an XTAL board (begin() zeroes tcxoVoltage when it falls back to one).
+    bool hasTcxo() const { return tcxoVoltage > 0.0f; }
+
+    // RXPS
+    // RadioLib's begin() installs its own 5000 us TCXO start-up delay and setTCXO() does not recalibrate, so a
+    // different value is written afterwards and the RC calibrations are redone against the new clock-gating
+    // window. Only the RXPS wrapper calls this, while RXPS is on; RXPS off keeps the delay begin() installed.
+    int16_t setTcxoDelay(uint32_t delay_us) {
+      if (!hasTcxo()) return RADIOLIB_ERR_NONE;
+      int16_t state = setTCXO(tcxoVoltage, delay_us);
+      RADIOLIB_ASSERT(state);
+      state = calibrate(RADIOLIB_SX126X_CALIBRATE_ALL);
+      delay(50);
+      return state;
+    }
 
   #ifdef RP2040_PLATFORM
     bool std_init(SPIClassRP2040* spi = NULL)
@@ -113,6 +136,33 @@ class CustomSX1262 : public SX1262 {
       return SX1262::startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF, RADIOLIB_IRQ_RX_DEFAULT_FLAGS | (1UL << RADIOLIB_IRQ_PREAMBLE_DETECTED), RADIOLIB_IRQ_RX_DEFAULT_MASK, 0);
     }
 
+    // RXPS
+    // symbolTimeout 0 turns the symbol timeout off. It is written from standby,
+    // before RadioLib stages RX; the wrapper sets it back to 0 when it stops.
+    int16_t startReceiveDutyCycle(uint32_t rxPeriod, uint32_t sleepPeriod,
+                                  RadioLibIrqFlags_t irqFlags = RADIOLIB_IRQ_RX_DEFAULT_FLAGS,
+                                  RadioLibIrqFlags_t irqMask = RADIOLIB_IRQ_RX_DEFAULT_MASK,
+                                  uint8_t symbolTimeout = 0) {
+      int16_t state = standby();
+      RADIOLIB_ASSERT(state);
+      state = setRxSymbolTimeout(symbolTimeout);
+      RADIOLIB_ASSERT(state);
+      state = SX1262::startReceiveDutyCycle(rxPeriod, sleepPeriod, irqFlags, irqMask);
+      if (state == RADIOLIB_ERR_NONE) {
+        // RadioLib stages RX through standby, which leaves a host-controlled
+        // RXEN switch in IDLE. Set it back to RX for the whole duty-cycle;
+        // boards without an external RXEN table are unaffected.
+        this->mod->setRfSwitchState(Module::MODE_RX);
+      }
+      return state;
+    }
+
+    // RXPS
+    bool isChipBusy() {
+      uint32_t busy = this->mod->getGpio();
+      return busy != RADIOLIB_NC && this->mod->hal->digitalRead(busy);
+    }
+
     bool isReceiving() {
       uint32_t irq = getIrqFlags();
       bool preamble = irq & RADIOLIB_SX126X_IRQ_PREAMBLE_DETECTED; // bit 2
@@ -154,6 +204,32 @@ class CustomSX1262 : public SX1262 {
       }
       _activityAt = 0; _headerSeen = false;
       return false;
+    }
+
+    // RXPS
+    int16_t stopRTC() {
+      uint8_t rtcStop = 0x00;
+      int16_t state = writeRegister(RADIOLIB_SX126X_REG_RTC_CTRL, &rtcStop, 1);
+      RADIOLIB_ASSERT(state);
+
+      uint8_t rtcEvent = 0;
+      state = readRegister(RADIOLIB_SX126X_REG_EVENT_MASK, &rtcEvent, 1);
+      RADIOLIB_ASSERT(state);
+
+      rtcEvent |= 0x02;
+      return writeRegister(RADIOLIB_SX126X_REG_EVENT_MASK, &rtcEvent, 1);
+    }
+
+    // RXPS
+    // SetLoRaSymbNumTimeout; 0 turns it off. Like LoRaMac-node, a nonzero count
+    // is also written straight to the sync timeout register.
+    int16_t setRxSymbolTimeout(uint8_t symbols) {
+      const SX1262SymbolTimeout timeout = sx1262SymbolTimeout(symbols);
+      int16_t state = this->mod->SPIwriteStream(RADIOLIB_SX126X_CMD_SET_LORA_SYMB_NUM_TIMEOUT,
+                                                &timeout.count, 1);
+      RADIOLIB_ASSERT(state);
+      if (symbols == 0) return RADIOLIB_ERR_NONE;
+      return writeRegister(RADIOLIB_SX126X_REG_LORA_SYNC_TIMEOUT, &timeout.reg, 1);
     }
 
     void setPreambleMillis(uint32_t preambleMillis) {

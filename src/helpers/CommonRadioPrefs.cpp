@@ -4,8 +4,18 @@
 #include "target.h"
 #include "CliStrict.h"   // numbers and on/off only when all of the text is understood
 #include <ctype.h>
+#include "radiolib/RXPowerSavingCLI.h"   // RXPS
 
 namespace {
+
+// RXPS. The radio of this build, or nullptr when the target has none
+RxPowerSavingControl* rxpsControl() {
+#ifdef WRAPPER_CLASS
+  return &radio_driver;
+#else
+  return nullptr;
+#endif
+}
 
 // strtof() and atof() also read "nan" and "inf". A NaN cannot be refused by a
 // range check: no ordered comparison is true for it, and under -ffast-math,
@@ -19,6 +29,26 @@ bool looksLikeANumber(const char* s) {
 }
 
 }  // namespace
+
+// RXPS
+bool CommonRadioPrefs::applyRxPowerSaving(uint8_t sf, float bw) {
+#ifdef MC_NO_RXPS
+  return false;
+#else
+  _active_sf = sf;
+  _active_bw = bw;
+  RxPowerSavingConfig* config = getRxPowerSavingConfig();
+  if (!config) return false;
+  RxPowerSavingConfig active = *config;   // a temporary radio set must not replace the stored level and periods
+  return applyRxPowerSavingConfig(&active, sf, bw, rxpsControl());
+#endif
+}
+
+// RXPS
+bool CommonRadioPrefs::isRxPowerSavingCalibrationActive() const {
+  const RxPowerSavingControl* control = rxpsControl();
+  return control && control->isRxPowerSavingCalibrationActive();
+}
 
 bool CommonRadioPrefs::getByKey(const char* key, char* value, size_t max_len) {
   if (strcmp(key, "fem_rxgain") == 0) {
@@ -46,6 +76,18 @@ bool CommonRadioPrefs::setByKey(const char* key, const char* value) {
 }
 
 bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timestamp, char* reply) {
+#ifndef MC_NO_RXPS
+  // RXPS: get/set radio.rxps; a set that is accepted marks the prefs dirty, the caller saves them
+  {
+    bool changed = false;
+    if (RXPowerSavingCLI::handleCommand(command, getRxPowerSavingConfig(), rxpsControl(),
+                                        _active_sf ? _active_sf : getSpreadFactor(),
+                                        _active_sf ? _active_bw : getBandwidth(), reply, 160, &changed)) {
+      if (changed) markDirty();
+      return true;
+    }
+  }
+#endif
   if (strcmp(command, "get radio") == 0) {
     char freq[16], bw[16];
     strcpy(freq, StrHelper::ftoa(getFreq()));
@@ -68,6 +110,17 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
       setFreq(freq);
       setBandwidth(bw);
       strcpy(reply, "OK - reboot to apply");
+#ifndef MC_NO_RXPS
+      // RXPS: tell now that the stored RXPS config does not fit the new SF/BW (it will run continuous after the reboot)
+      RxPowerSavingConfig* rxps = getRxPowerSavingConfig();
+      if (rxps && rxps->enabled) {
+        RxPowerSavingConfig check = *rxps;
+        if (!normalizeRxPowerSavingConfig(&check, sf, bw, rxPowerSavingCaptureCost(rxpsControl()),
+                                          rxPowerSavingTransition(rxpsControl()))) {
+          strcpy(reply, "OK - reboot to apply; RXPS continuous: invalid timing");
+        }
+      }
+#endif
     } else {
       strcpy(reply, "Error, invalid radio params");
     }
