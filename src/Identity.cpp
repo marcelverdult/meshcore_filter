@@ -8,6 +8,7 @@
 #include <Adafruit_nRFCrypto.h>
 #include "nrf_cc310/include/crys_ec_edw_api.h"
 #include "nrf_cc310/include/ssi_pal_mutex.h"
+#include "helpers/Ed25519PubkeyCheck.h"
 extern "C" {
   extern SaSi_PalMutex sasiAsymCryptoMutex;
 }
@@ -30,6 +31,12 @@ bool Identity::verify(const uint8_t* sig, const uint8_t* message, int msg_len) c
   // 4KB loop task stack from the advert receive path); the hardware path
   // needs much less, around 600-700bytes. The CC310 workspace is static, faster,
   // should save power at scale as well.
+  // The CC310 library leaves its mutex locked after a verify with the all zero public key; every later verify then
+  // hangs in SaSi_PalMutexLock (watchdog reset, or a permanent hang without one). One zero key advert over the air
+  // was enough. Keys and signatures no honest sender can produce are therefore rejected before the library sees
+  // them: zero, small order, non canonical or non decodable keys, and S >= L. The mutex workaround below stays as a
+  // second line for whatever else leaves the mutex locked.
+  if (!ed25519_pubkey_acceptable(pub_key) || !ed25519_sig_s_canonical(sig)) return false;
   static CRYS_ECEDW_TempBuff_t cc310_tmp;
   CRYSError_t rc = CRYS_ECEDW_Verify((uint8_t*)sig, CRYS_ECEDW_SIGNATURE_BYTES,
                                      (uint8_t*)pub_key, CRYS_ECEDW_MOD_SIZE_IN_BYTES,
