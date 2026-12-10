@@ -73,6 +73,8 @@ protected:
   virtual int16_t startContinuousReceive() { return _radio->startReceive(); }
   // sets the TCXO start-up delay (fast = MC_TCXO_DELAY_US, else the stock value); only RXPS radios have one
   virtual int16_t applyTcxoDelay(bool fast) { (void)fast; return RADIOLIB_ERR_NONE; }
+  // sets the chip's AGC lockup register fix again (chip awake); only the SX1262 wrapper has one
+  virtual void reapplyAgcFix() {}
   virtual bool isPacketReady();
   virtual bool isChipBusy() { return false; }
 

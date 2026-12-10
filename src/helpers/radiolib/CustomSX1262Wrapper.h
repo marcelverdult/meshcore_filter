@@ -77,6 +77,7 @@ protected:
   int16_t armDutyCycle(RadioLibIrqFlags_t irq_flags, RadioLibIrqFlags_t irq_mask,
                        uint32_t* eff_rx_us, uint32_t* eff_sleep_us) override {
     auto* radio = static_cast<CustomSX1262*>(_radio);
+    applyPendingAgcFix();
     const uint32_t transition_us = rxPowerSavingTransitionUs();
     // Less than one 15.625 us tick of programmed sleep.
     if (_rx_ps_sleep_us < transition_us + 16) return RADIOLIB_ERR_INVALID_SLEEP_PERIOD;
@@ -93,6 +94,12 @@ protected:
         *eff_rx_us, radio->spreadingFactor, radio->bandwidthKhz);
     return radio->startReceiveDutyCycle(*eff_rx_us, *eff_sleep_us, irq_flags, irq_mask,
                                         symbol_timeout);
+  }
+
+  // Continuous RX; a lost wake in doResetAGC() is made up for here, the chip is awake again by now
+  int16_t startContinuousReceive() override {
+    applyPendingAgcFix();
+    return _radio->startReceive();
   }
 
   // RXPS
@@ -115,6 +122,15 @@ protected:
     return radio->setTcxoDelay(fast ? MC_TCXO_DELAY_US : _rx_ps_tcxo_stock_us);
   }
 
+  // The AGC reset could not wake the chip, so its register fix is still missing (the retention list should keep it
+  // through the sleep, this is the second line). Standby wakes the chip like startReceive() would.
+  bool _agc_fix_pending = false;
+  void applyPendingAgcFix() {
+    if (!_agc_fix_pending) return;
+    auto* radio = static_cast<CustomSX1262*>(_radio);
+    if (radio->standby() == RADIOLIB_ERR_NONE && radio->applyAgcLockupFix() == RADIOLIB_ERR_NONE) _agc_fix_pending = false;
+  }
+
 public:
 
   bool supportsRxBoostedGain() const override { return true; }
@@ -126,6 +142,12 @@ public:
     return ((CustomSX1262 *)_radio)->getRxBoostedGainMode();
   }
 
-  // the register is only written when the chip woke up (a sleeping chip would run both register accesses into the BUSY timeout)
-  void doResetAGC() override { if (sx126xResetAGC((SX126x *)_radio, getRxBoostedGainMode())) ((CustomSX1262 *)_radio)->applyAgcLockupFix(); }
+  // the register is only written when the chip woke up (a sleeping chip would run both register accesses into the BUSY timeout);
+  // otherwise, or if the write fails, the next startRecv() does it (applyPendingAgcFix)
+  void doResetAGC() override {
+    _agc_fix_pending = !sx126xResetAGC((SX126x *)_radio, getRxBoostedGainMode()) || ((CustomSX1262 *)_radio)->applyAgcLockupFix() != RADIOLIB_ERR_NONE;
+  }
+
+  // RXPS was switched off, the chip is awake and nothing has set the register since the last duty-cycle sleep
+  void reapplyAgcFix() override { ((CustomSX1262 *)_radio)->applyAgcLockupFix(); }
 };

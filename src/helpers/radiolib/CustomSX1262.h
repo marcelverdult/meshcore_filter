@@ -121,13 +121,39 @@ class CustomSX1262 : public SX1262 {
       return true;  // success
     }
 
-    // Prevent AGC lockup under strong off-channel interference. Build with -D SX126X_REGISTER_PATCH=0 to disable.
-    void applyAgcLockupFix() {
+    // The warm sleep clears bit 0 of 0x8B5 (bench: every SetSleep, so with RXPS from the first duty cycle on),
+    // 0x08AC (RX gain) survives it because RadioLib lists it in the retention memory (datasheet 9.6, count at 0x029F,
+    // then the 16 bit addresses). List 0x08B5 as well. RadioLib's setRxBoostedGainMode() writes that list again with
+    // 0x08AC alone, so this runs after every call of it (applyAgcLockupFix() and the setRxBoostedGainMode() below).
+    int16_t keepAgcFixInSleep() {
     #if SX126X_REGISTER_PATCH
+      const uint8_t list[] = { 0x02, 0x08, 0xAC, 0x08, 0xB5 };
+      return writeRegister(RADIOLIB_SX126X_REG_RX_GAIN_RETENTION_0, list, sizeof(list));
+    #else
+      return RADIOLIB_ERR_NONE;
+    #endif
+    }
+
+    // RadioLib's version (persist = true) would drop 0x08B5 from the retention list again.
+    int16_t setRxBoostedGainMode(bool en) {
+      int16_t state = SX1262::setRxBoostedGainMode(en);
+      RADIOLIB_ASSERT(state);
+      return keepAgcFixInSleep();
+    }
+
+    // Prevent AGC lockup under strong off-channel interference. Build with -D SX126X_REGISTER_PATCH=0 to disable.
+    // Needs an awake chip. Writes nothing if a read failed (r_data would be 0 and clear the other bits of the register).
+    int16_t applyAgcLockupFix() {
+    #if SX126X_REGISTER_PATCH
+      int16_t state = keepAgcFixInSleep();
+      RADIOLIB_ASSERT(state);
       uint8_t r_data = 0;
-      readRegister(0x8B5, &r_data, 1);
+      state = readRegister(0x8B5, &r_data, 1);
+      RADIOLIB_ASSERT(state);
       r_data |= 0x01;
-      writeRegister(0x8B5, &r_data, 1);
+      return writeRegister(0x8B5, &r_data, 1);
+    #else
+      return RADIOLIB_ERR_NONE;
     #endif
     }
 

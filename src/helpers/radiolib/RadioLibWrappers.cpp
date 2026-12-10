@@ -328,6 +328,7 @@ bool RadioLibWrapper::setRxPowerSaving(bool enabled, uint32_t rx_us, uint32_t sl
   if (!enabled) {
     _nf_calib_active = false;
     _last_metrics_valid = false;
+    reapplyAgcFix();   // the duty-cycle sleeps and the TCXO recalibration are over, the chip is awake
   }
   if (ok) {
     _rx_ps_rx_us = rx_us;
