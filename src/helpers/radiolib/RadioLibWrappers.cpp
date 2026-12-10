@@ -155,6 +155,9 @@ void RadioLibWrapper::endNoiseFloorCalib(unsigned long now) {
 
 void RadioLibWrapper::loop() {
   // RXPS
+  if (_rx_ps_apply_pending && (state & ~STATE_INT_READY) != STATE_TX_WAIT) {   // a set that came in during a send
+    setRxPowerSaving(_rx_ps_pending_enabled, _rx_ps_pending_rx_us, _rx_ps_pending_sleep_us);   // clears the flag
+  }
   if (_rx_ps_restart_pending && (state & ~STATE_INT_READY) != STATE_TX_WAIT &&
       !isPacketPendingOrReceiving()) {
     _rx_ps_restart_pending = false;
@@ -291,6 +294,7 @@ void RadioLibWrapper::prepareForRadioConfig() {
 
 // RXPS
 bool RadioLibWrapper::setRxPowerSaving(bool enabled, uint32_t rx_us, uint32_t sleep_us) {
+  _rx_ps_apply_pending = false;   // the latest call wins over one that was put off while transmitting
   bool ok = true;
   if (enabled && (!isValidRxPowerSavingPeriod(rx_us) || !isValidRxPowerSavingPeriod(sleep_us))) {
     enabled = false;
@@ -307,8 +311,17 @@ bool RadioLibWrapper::setRxPowerSaving(bool enabled, uint32_t rx_us, uint32_t sl
     return ok;
   }
 
-  if (_rx_ps_armed) stopReceiveDutyCycle();
   // The TCXO start-up delay is MC_TCXO_DELAY_US only while RXPS is on; off, the radio has its stock delay again.
+  // Changing it is standby + calibration + a 50 ms delay on the chip: never while it transmits (the packet would be lost).
+  // The whole call is put off until the send is over, loop() makes it then.
+  if (enabled != _rx_ps_tcxo_fast && (state & ~STATE_INT_READY) == STATE_TX_WAIT) {
+    _rx_ps_apply_pending = true;
+    _rx_ps_pending_enabled = enabled;
+    _rx_ps_pending_rx_us = rx_us;
+    _rx_ps_pending_sleep_us = sleep_us;
+    return ok;
+  }
+  if (_rx_ps_armed) stopReceiveDutyCycle();
   if (enabled != _rx_ps_tcxo_fast) {
     const int16_t err = applyTcxoDelay(enabled);
     if (err != RADIOLIB_ERR_NONE) {

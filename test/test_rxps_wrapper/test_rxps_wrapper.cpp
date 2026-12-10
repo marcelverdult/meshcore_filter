@@ -277,6 +277,59 @@ TEST_F(Fixture, ArmFailureFallsBackToContinuousRx) {
 
 }  // namespace
 
+// ---- a TCXO change while the chip transmits: S1 of the review. setTCXO() is standby + calibrate + 50 ms delay ----
+
+TEST_F(Fixture, EnablingRxpsWhileTransmittingMustNotTouchTheTcxoOfTheTransmittingChip) {
+  w.recvRaw(buf, sizeof(buf));
+  ASSERT_TRUE(w.startSendRaw(buf, 4));                   // STATE_TX_WAIT
+  radio.clear();
+  EXPECT_TRUE(w.setRxPowerSaving(true, 65625, 60000));   // e.g. "set radio.rxps balanced" from the remote admin
+  EXPECT_TRUE(w.tcxo_calls.empty()) << "applyTcxoDelay ran while STATE_TX_WAIT";
+  w.loop();                                              // still transmitting: nothing happens
+  EXPECT_TRUE(w.tcxo_calls.empty());
+  expect({});
+}
+
+TEST_F(Fixture, EnablingRxpsWhileTransmittingIsDoneRightAfterTheSendIsOver) {
+  w.recvRaw(buf, sizeof(buf));
+  ASSERT_TRUE(w.startSendRaw(buf, 4));
+  EXPECT_TRUE(w.setRxPowerSaving(true, 65625, 60000));
+  w.onSendFinished();
+  radio.clear();
+  w.loop();                                              // the deferred step runs now
+  ASSERT_EQ(1u, w.tcxo_calls.size());
+  EXPECT_TRUE(w.tcxo_calls[0]);
+  w.recvRaw(buf, sizeof(buf));
+  expect({"arm"});                                       // and RXPS is armed, as if it had been set while idle
+  EXPECT_TRUE(w.armed());
+}
+
+TEST_F(Fixture, DisablingRxpsWhileTransmittingKeepsTheFastTcxoUntilTheSendIsOver) {
+  enable();
+  ASSERT_EQ(1u, w.tcxo_calls.size());
+  ASSERT_TRUE(w.startSendRaw(buf, 4));
+  EXPECT_TRUE(w.setRxPowerSaving(false, 65625, 60000));
+  EXPECT_EQ(1u, w.tcxo_calls.size()) << "stock TCXO delay set while STATE_TX_WAIT";
+  w.onSendFinished();
+  w.loop();
+  ASSERT_EQ(2u, w.tcxo_calls.size());
+  EXPECT_FALSE(w.tcxo_calls[1]);
+  w.recvRaw(buf, sizeof(buf));
+  EXPECT_FALSE(w.armed());
+}
+
+TEST_F(Fixture, TheLastCallWhileTransmittingWins) {
+  w.recvRaw(buf, sizeof(buf));
+  ASSERT_TRUE(w.startSendRaw(buf, 4));
+  EXPECT_TRUE(w.setRxPowerSaving(true, 65625, 60000));
+  EXPECT_TRUE(w.setRxPowerSaving(false, 65625, 60000));  // back to off before the send is over
+  w.onSendFinished();
+  w.loop();
+  w.recvRaw(buf, sizeof(buf));
+  EXPECT_TRUE(w.tcxo_calls.empty());                     // nothing to change
+  EXPECT_FALSE(w.armed());
+}
+
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

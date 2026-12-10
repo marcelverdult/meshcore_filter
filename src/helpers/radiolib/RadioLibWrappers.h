@@ -31,6 +31,10 @@ protected:
   bool _rx_ps_enabled = false;
   bool _rx_ps_armed = false;               // duty cycle is running on the radio right now
   bool _rx_ps_restart_pending = false;
+  bool _rx_ps_apply_pending = false;       // a setRxPowerSaving() that needs the TCXO step came in during a send
+  bool _rx_ps_pending_enabled = false;
+  uint32_t _rx_ps_pending_rx_us = 0;
+  uint32_t _rx_ps_pending_sleep_us = 0;
   bool _rx_ps_config_error = false;
   bool _rx_ps_tcxo_fast = false;           // TCXO start-up delay is MC_TCXO_DELAY_US instead of the stock one
   bool _rx_ps_tcxo_stock_known = false;
