@@ -1,0 +1,1574 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the open source MeshCore firmware">
+      
+      
+      
+        <link rel="canonical" href="https://meshcore-dev.github.io/meshcore/geraetetest-port-fuota-fixes-rxps/">
+      
+      
+        <link rel="prev" href="../faq/">
+      
+      
+        <link rel="next" href="../hop_filter/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2) - MeshCore Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#geratetest-port-der-fuota-fixes-und-rxps-branch-t3port-fuota-fixes-rxps-2" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MeshCore Docs" class="md-header__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshCore Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MeshCore Docs" class="md-nav__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    MeshCore Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli_commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequently Asked Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#aufbau" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aufbau
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ergebnisubersicht" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ergebnisübersicht
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-1-update-von-repeater-v1190-filter1-auf-den-branch-und-zuruck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 1: Update von repeater-v1.19.0-filter1 auf den Branch und zurück
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-2-weiterleiten-uber-luft-kanalfilter-rxps-aus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 2: Weiterleiten über Luft, Kanalfilter (RXPS aus)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-3-k1-cli-stichproben" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 3: K1-CLI-Stichproben
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-4-f6-usb-wachter-auf-nrf52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 4: F6 USB-Wächter auf nRF52
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-5-f2-register-0x8b5-nach-warm-sleep-und-reboot-sx1262" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 5: F2, Register 0x8B5 nach Warm-Sleep und Reboot (SX1262)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-6-rxps-balanced-im-dauerlauf-rak-und-heltec-v3-branch-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 6: RXPS balanced im Dauerlauf (RAK und Heltec V3, Branch-Image)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-7-strom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 7: Strom
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-12-plan-s1-umschalten-unter-verkehr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 12 (Plan): S1, Umschalten unter Verkehr
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-14-plan-rxps-datei-von-hand-kaputt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 14 (Plan): RXPS-Datei von Hand kaputt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nicht-gepruft-und-einschrankungen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nicht geprüft und Einschränkungen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ruckbau-und-zustand-der-gerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rückbau und Zustand der Geräte
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fallen-am-brett" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fallen am Brett
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hop_filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hop-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kiss_modem_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MeshCore KISS Modem Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nrf52_power_management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nRF52 Power Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../number_allocations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Number Allocations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../packet_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packet Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path1_filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path1-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../payloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payload Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../port-fuota-fixes-rxps-ergebnis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qr_codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QR Codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../radio_presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio Presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../review-port-fuota-fixes-rxps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Review: Branch t3/port-fuota-fixes-rxps (FUOTA-Fixes und RXPS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stats_binary_frames/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stats Binary Frame Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminal_chat_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Chat CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#aufbau" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Aufbau
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ergebnisubersicht" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ergebnisübersicht
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-1-update-von-repeater-v1190-filter1-auf-den-branch-und-zuruck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 1: Update von repeater-v1.19.0-filter1 auf den Branch und zurück
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-2-weiterleiten-uber-luft-kanalfilter-rxps-aus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 2: Weiterleiten über Luft, Kanalfilter (RXPS aus)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-3-k1-cli-stichproben" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 3: K1-CLI-Stichproben
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-4-f6-usb-wachter-auf-nrf52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 4: F6 USB-Wächter auf nRF52
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-5-f2-register-0x8b5-nach-warm-sleep-und-reboot-sx1262" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 5: F2, Register 0x8B5 nach Warm-Sleep und Reboot (SX1262)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-6-rxps-balanced-im-dauerlauf-rak-und-heltec-v3-branch-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 6: RXPS balanced im Dauerlauf (RAK und Heltec V3, Branch-Image)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-7-strom" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 7: Strom
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-12-plan-s1-umschalten-unter-verkehr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 12 (Plan): S1, Umschalten unter Verkehr
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#punkt-14-plan-rxps-datei-von-hand-kaputt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Punkt 14 (Plan): RXPS-Datei von Hand kaputt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nicht-gepruft-und-einschrankungen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nicht geprüft und Einschränkungen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ruckbau-und-zustand-der-gerate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rückbau und Zustand der Geräte
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fallen-am-brett" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fallen am Brett
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/meshcore-dev/meshcore/edit/main/docs/geraetetest-port-fuota-fixes-rxps.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="geratetest-port-der-fuota-fixes-und-rxps-branch-t3port-fuota-fixes-rxps-2">Gerätetest: Port der FUOTA-Fixes und RXPS (Branch <code>t3/port-fuota-fixes-rxps-2</code>)</h1>
+<p>Stand: 10.12.2026. Getestet ist der Head <code>1b7bcbbc</code> (Basis <code>main</code> <code>2cdd4fe1</code>). Marcel hat den Gerätetest freigegeben (10.12.2026).
+Rohdaten, Images und Skripte: <code>~/session-backups/meshcore-filter-geraetetest/</code> (<code>logs/</code>, <code>img/</code>, <code>tools/</code>, <code>STAND.md</code>).</p>
+<h2 id="aufbau">Aufbau</h2>
+<table>
+<thead>
+<tr>
+<th>Rolle</th>
+<th>Gerät</th>
+<th>Port (per esptool-MAC geprüft)</th>
+<th>Image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prüfling nRF52</td>
+<td>RAK4631 <code>rak4631-6808</code></td>
+<td><code>/dev/cu.usbmodem20233301</code></td>
+<td><code>RAK_4631_repeater-v1.19.0-filter2-test-1b7bcbbc</code> (zip, <code>ver</code> am Gerät belegt)</td>
+</tr>
+<tr>
+<td>Prüfling ESP32</td>
+<td>Heltec V3 <code>heltecv3-ove10</code> (MAC 30:ed:a0:cb:4c:7c)</td>
+<td><code>/dev/cu.usbserial-0001</code></td>
+<td><code>Heltec_v3_repeater-v1.19.0-filter2-test-1b7bcbbc</code> (<code>ver</code> am Gerät belegt)</td>
+</tr>
+<tr>
+<td>Sender und Beobachter</td>
+<td>Heltec V3 <code>heltecv3-jork</code> (MAC 48:ca:43:59:74:38)</td>
+<td><code>/dev/cu.usbserial-11</code></td>
+<td>Stock Companion USB v1.19.0 (<code>a292187</code>), Python <code>meshcore</code> 2.3.19</td>
+</tr>
+</tbody>
+</table>
+<p>Funk für alle: 869,618 MHz, BW 62,5, SF7, CR5. Companion-TX 14 dBm (bei 1 dBm hörte der ove10 den Companion nicht), Prüflinge TX 3 bis 4 dBm.
+Gebaut mit <code>FIRMWARE_VERSION=v1.19.0-filter2-test bash build.sh build-firmware &lt;env&gt;</code> aus <code>1b7bcbbc</code>, SHA-256 in <code>img/branch-sha256.txt</code>.
+Ausgangswerte der Prüflinge wurden vor dem Flashen gesichert, siehe Rückbau am Ende.</p>
+<h2 id="ergebnisubersicht">Ergebnisübersicht</h2>
+<p>Die Abschnitte "Punkt 1 bis 7" unten folgen den Prioritäten des Testauftrags. Die Tabelle ordnet sie dem Gerätetestplan aus <code>docs/port-fuota-fixes-rxps-ergebnis.md</code> Abschnitt 8 (Plan 1 bis 14) zu.</p>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Inhalt</th>
+<th>Ergebnis</th>
+<th>Beleg</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Strom messen</td>
+<td>nicht geprüft (NICHT GEMESSEN, kein lesbares Messgerät am Brett)</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Paketverlust <code>balanced</code> und <code>max</code> gegen <code>off</code></td>
+<td>teilweise: <code>balanced</code> gemessen, <code>max</code> nicht</td>
+<td>Punkt 6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>F6, USB offen ohne Leser (nRF52)</td>
+<td>teilweise: Branch hängt nicht, Wirkung des Fixes NICHT VERIFIZIERT</td>
+<td>Punkt 4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>F3, <code>millis()</code>-Überlauf nach 48,5 Tagen</td>
+<td>nicht geprüft (Laufzeit)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Strom kappen während <code>savePrefs</code></td>
+<td>nicht geprüft</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>F7, Advert mit Nullschlüssel (CC310)</td>
+<td>nicht geprüft (kein Sender dafür am Brett)</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>agc.reset.interval</code> ungleich 0, 24 h</td>
+<td>teilweise: 60 s Intervall, 1 h Dauerlauf je Gerät ohne Fehler, 24 h nicht</td>
+<td>Punkt 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Register 0x8B5 nach Duty-Cycle-Schlaf</td>
+<td>bestanden (RAK und Heltec V3, Diagnose-Build, mit Negativkontrolle am RAK)</td>
+<td>Punkt 5</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Update von Stock 1.19 und von <code>filter1</code></td>
+<td>teilweise: <code>filter1</code> auf RAK und Heltec V3 bestanden, Stock 1.19 nicht geprüft</td>
+<td>Punkt 1</td>
+</tr>
+<tr>
+<td>10</td>
+<td>ESP32-Gegenprobe Heltec V3, RXPS an und aus</td>
+<td>bestanden</td>
+<td>Punkt 6</td>
+</tr>
+<tr>
+<td>11</td>
+<td>F2 auf Nicht-Heltec-Board, 24 h Empfangsvergleich gegen Stock</td>
+<td>nicht geprüft (nur Register und 1 h Dauerlauf)</td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td>S1, Umschalten <code>balanced</code>/<code>off</code> unter Verkehr</td>
+<td>bestanden</td>
+<td>Punkt 12</td>
+</tr>
+<tr>
+<td>13</td>
+<td>K1-Skript gegen den Repeater</td>
+<td>bestanden (seriell und Fernadmin, RAK und Heltec V3)</td>
+<td>Punkt 3</td>
+</tr>
+<tr>
+<td>14</td>
+<td>RXPS-Datei von Hand kaputt</td>
+<td>bestanden (Heltec V3)</td>
+<td>Punkt 14</td>
+</tr>
+</tbody>
+</table>
+<p>Bilanz: <strong>5 bestanden</strong> (8, 10, 12, 13, 14), <strong>0 gescheitert</strong>, <strong>9 offen</strong> (davon 4 teilweise geprüft: 2, 3, 7, 9; 5 nicht geprüft: 1, 4, 5, 6, 11). Codeänderung am Branch: keine, kein Fehlerfund.</p>
+<h2 id="punkt-1-update-von-repeater-v1190-filter1-auf-den-branch-und-zuruck">Punkt 1: Update von <code>repeater-v1.19.0-filter1</code> auf den Branch und zurück</h2>
+<p><strong>RAK4631, Ergebnis: bestanden.</strong> Weg: serieller DFU (<code>adafruit-nrfutil dfu serial --singlebank --touch 1200</code>), kein Doppelreset nötig.
+Ablauf: <code>filter1</code> (<code>v1.19.0-filter1-b49d1410</code>, Release-Zip) geflasht, Werte gesetzt (<code>set name gt_rak</code>, <code>set radio 869.618,62.5,7,5</code>, <code>set tx 3</code>, <code>set flood.max 33</code>, <code>set af 1.25</code>, <code>set advert.interval 77</code>, <code>set flood.advert.interval 5</code>, <code>set agc.reset.interval 60</code>, <code>set rxdelay 2.5</code>, <code>filter channel add #gtest hops 2</code>), Reboot, Schnappschuss 1 (<code>logs/rak-snap1-filter1.txt</code>).
+Dann Branch-Image geflasht, Schnappschuss 2. <code>diff</code> Schnappschuss 1 gegen 2:</p>
+<pre><code>2c2   &lt; -&gt; v1.19.0-filter1-b49d1410 (Build: 04-Dec-2026)   &gt; -&gt; v1.19.0-filter2-test-1b7bcbbc (Build: 10-Dec-2026)
+19c19 &lt; -&gt; ??: radio.rxps                                    &gt; -&gt; &gt; desired=off,effective=continuous,supported=yes,err=0,fail=0,level=6,catch=10.2,preamble=16,rx=25313,sleep=11882
+</code></pre>
+<p>Alle anderen Zeilen gleich: Name, Funk, tx, repeat, flood.max, flood.max.type, agc.reset.interval, af, advert.interval, flood.advert.interval, multi.acks, int.thresh, rxdelay, txdelay, lat, lon, <code>get filter</code>, die ganze Kanalfilterliste mit <code>#gtest</code>. RXPS ist aus (<code>desired=off</code>).
+Rückweg: im Branch <code>set radio.rxps balanced</code> und <code>off</code> (speichert die <code>rxps_*</code>-Schlüssel), danach <code>filter1</code> geflasht: Schnappschuss 3 gegen 1 <strong><code>diff</code> ohne Ausgabe, Exit 0</strong> (<code>logs/rak-snap3-zurueck-filter1.txt</code>). Filter1 ignoriert die neuen Schlüssel und behält alle Werte, ohne Löschen.</p>
+<p><strong>Heltec V3 (ove10), Ergebnis: bestanden.</strong> Weg: <code>esptool write-flash 0x0 &lt;merged&gt;</code> für <code>filter1</code> (Dateisystem blieb, die alten Prefs <code>OV E10 - old</code> wurden gelesen), Werte gesetzt (<code>gt_v3</code>, tx 4, flood.max 34, af 1.5, advert 78, flood.advert 6, agc 60, rxdelay 3.5, <code>#gtest hops 2</code>), Schnappschuss 1; dann nur die App (<code>write-flash 0x10000</code>) auf den Branch, Schnappschuss 2: <code>diff</code> zeigt nur dieselben zwei Zeilen (<code>ver</code>, <code>get radio.rxps</code> jetzt <code>desired=off</code>). Rückweg auf <code>filter1</code> (App allein) nach <code>set radio.rxps balanced</code>/<code>off</code>: Schnappschuss 3 gegen 1 <strong><code>diff</code> Exit 0</strong>.
+Dateien: <code>logs/v3-snap1-filter1.txt</code>, <code>v3-snap2-branch.txt</code>, <code>v3-snap3-zurueck-filter1.txt</code>.</p>
+<p><strong>Stock 1.19 als Rückweg: NICHT GEPRÜFT</strong> (nur <code>filter1</code> als Rückweg gemessen; die Datei ist beim Zurückgehen in beiden Fällen gelesen worden).</p>
+<h2 id="punkt-2-weiterleiten-uber-luft-kanalfilter-rxps-aus">Punkt 2: Weiterleiten über Luft, Kanalfilter (RXPS aus)</h2>
+<p><strong>Ergebnis: bestanden.</strong> Companion sendet auf <code>#fltest2</code> (Kanalhash 81, gleich wie <code>#wardriving</code>, aber anderer MAC) und <code>#fltest1</code> (Filtereintrag <code>drop</code>, Hash 32), beide Prüflinge <code>repeat on</code>.
+Der Beobachter sieht je gesendeter <code>#fltest2</code>-Nachricht beide Weiterleitungen (Pfad d8 = RAK, Pfad e0 = ove10), zum Beispiel:</p>
+<pre><code>SEND idx 2 gt-P1
+[0.51s] RX FLOOD GRPTXT hs=1 hops=1 path=d8 ch=81 ...
+[1.09s] RX FLOOD GRPTXT hs=1 hops=1 path=e0 ch=81 ...
+</code></pre>
+<p>(drei von drei gesendeten Nachrichten, beide Pfade; <code>logs/p2-fwd-test.txt</code>). Für zwei gesendete <code>#fltest1</code>-Nachrichten (<code>gt-Q1-drop</code>, <code>gt-Q2-drop</code>) kam keine Weiterleitung, und die Zähler beider Prüflinge zeigen <code>8 #fltest1 32 drop 2/2</code> (RAK und ove10, <code>filter channel list</code>).
+Falle am Brett: der ove10 trug noch Regionen aus seiner früheren Rolle (<code>region list denied</code> = <code>*</code>), ungescopte Floods wurden darum verworfen; für den Test <code>region allowf *</code> gesetzt (Rückbau über den Flash-Abzug).</p>
+<h2 id="punkt-3-k1-cli-stichproben">Punkt 3: K1-CLI-Stichproben</h2>
+<p><strong>Ergebnis: bestanden, seriell und über LoRa-Fernadmin, auf RAK und Heltec.</strong> Fernadmin: Companion loggt per LoRa ein (<code>LOGIN_SUCCESS</code>, <code>is_admin: True</code>) und schickt die Befehle als CLI-Text; <code>logs/rak-k1-serial.txt</code>, <code>rak-k1-remote.txt</code>, <code>v3-k1-serial.txt</code>, <code>v3-k1-remote.txt</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Befehl</th>
+<th>Antwort (alle vier Läufe gleich)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>set tx 20.0</code> / <code>get tx</code></td>
+<td><code>OK</code> / <code>&gt; 20</code></td>
+</tr>
+<tr>
+<td><code>set tx 20.5</code>, <code>set tx 31</code>, <code>set tx -10</code>, <code>set tx abc</code></td>
+<td><code>Error, tx -9..30</code></td>
+</tr>
+<tr>
+<td><code>set repeat ON</code> / <code>OFF</code> / <code>on</code> / <code>off</code></td>
+<td><code>OK - repeat is now ON/OFF</code>, <code>get repeat</code> folgt (<code>on</code>/<code>off</code>)</td>
+</tr>
+<tr>
+<td><code>set repeat maybe</code></td>
+<td><code>Error, on or off</code></td>
+</tr>
+<tr>
+<td><code>set agc.reset.interval 5000</code> / <code>get ...</code></td>
+<td><code>OK - interval rounded to 1020</code> / <code>&gt; 1020</code></td>
+</tr>
+<tr>
+<td><code>set agc.reset.interval -5</code></td>
+<td><code>Error, must be 0-1020</code></td>
+</tr>
+<tr>
+<td><code>powersaving status</code></td>
+<td><code>off</code></td>
+</tr>
+<tr>
+<td><code>powersaving ON</code>, <code>powersaving onx</code></td>
+<td><code>Error, on, off or status</code></td>
+</tr>
+<tr>
+<td><code>set flood.max 64</code> / <code>65</code> / <code>abc</code></td>
+<td><code>OK</code> / <code>Error, must be 0-64</code> / <code>Error, must be 0-64</code></td>
+</tr>
+<tr>
+<td><code>set multi.acks 2</code></td>
+<td><code>Error, must be 0-1</code></td>
+</tr>
+<tr>
+<td><code>set cad ON</code></td>
+<td><code>Error, on or off</code></td>
+</tr>
+<tr>
+<td><code>set lat 53,5</code> / <code>5.35e1</code></td>
+<td><code>Error, lat -90..90, decimal point</code> / <code>OK</code>, <code>get lat</code> = <code>53.5</code></td>
+</tr>
+</tbody>
+</table>
+<p>Auf der Fernstrecke wurden dieselben Fälle geprüft (ohne <code>lat</code> und <code>multi.acks</code>, die nur seriell). Alle Antworten stimmen mit der Tabelle in <code>docs/port-fuota-fixes-rxps-ergebnis.md</code> Abschnitt 0 überein.</p>
+<h2 id="punkt-4-f6-usb-wachter-auf-nrf52">Punkt 4: F6 USB-Wächter auf nRF52</h2>
+<p><strong>Ergebnis: Branch bestanden, Wirkung des Fixes NICHT VERIFIZIERT (die Kontrolle mit <code>filter1</code> stallt am RAK nie).</strong>
+Branch am RAK: Port offen mit DTR, 60 s lang jede Sekunde <code>stats-radio</code>, nie gelesen. Uptime vorher/nachher <code>1445</code> → <code>1521</code> s (also kein Neustart, +76 s in 76 s Wanduhr), und der Companion sah in der Zeit alle drei gesendeten Floods weitergeleitet (Pfad d8, <code>logs/f6-branch-*.txt</code>).
+Kontrolle mit <code>filter1</code> (ohne F6), drei Varianten: <code>stats-radio</code> 1 Hz x 60 s; <code>filter channel list</code> mit 10 Hz x 60 s (11.300 B hinein, ca. 100 KB Antworten); 150 x <code>ver</code> als Burst und 45 s halten. Keine Variante stallte: Uptime lief weiter (11→84 s, 98→168 s, 184→295 s), Weiterleitungen kamen, kein Neustart (<code>logs/f6-filter1-*.txt</code>, <code>f6b-*</code>, <code>f6c-*</code>). Auf diesem Rechner (macOS) leert der Host-Treiber die Bulk-In-Puffer offenbar auch ohne Leser; der Stau aus dem KB (T114, 14.11.) ließ sich am RAK nicht auslösen. Damit ist nur belegt, dass der Branch bei unlesendem Port nicht hängt, nicht dass F6 das behebt.</p>
+<h2 id="punkt-5-f2-register-0x8b5-nach-warm-sleep-und-reboot-sx1262">Punkt 5: F2, Register 0x8B5 nach Warm-Sleep und Reboot (SX1262)</h2>
+<p><strong>Ergebnis: bestanden auf RAK4631 und Heltec V3, mit Negativkontrolle.</strong> Es gibt keinen CLI-Befehl im Branch; gemessen mit einem <strong>lokalen Diagnose-Patch</strong> auf <code>1b7bcbbc</code> (nicht committet, <code>logs/diag-agcbit.patch</code>, Images <code>img/diag/</code>, Version <code>v1.19.0-filter2-diag-1b7bcbbc</code>): <code>get radio.agcbit</code> liest 0x8B5, 0x8AC und die Retention-Liste ab 0x029F; <code>get radio.agcsleep</code> schickt den Chip in Warm-Sleep, weckt ihn per Standby und liest erneut. Danach sind wieder die reinen Branch-Images geflasht (Punkte 1, 2, 6 und folgende mit Branch-Image).</p>
+<p>RAK4631, Warm-Sleep (<code>logs/p5-rak-c1.txt</code>):</p>
+<pre><code>agcbit   8b5=05 e=0 8ac=96 ret=02,08ac,08b5 busy0=0 rxps_armed=0
+agcsleep pre=05 sleep_err=0 after=05 e=0 8ac=96 ret=02,08ac,08b5   (dreimal)
+</code></pre>
+<p>Negativkontrolle, gleiche Messung mit <code>-D DIAG_NO_RETAIN</code> (Retention-Liste nur 0x08AC, also ohne den Teil 2 von F2; <code>logs/p5-rak-negativkontrolle.txt</code>):</p>
+<pre><code>agcbit   8b5=05 ... ret=01,08ac,fd1a
+agcsleep pre=05 ... after=04 ... ret=01,08ac,fd1a   (Bit 0 weg nach dem ersten Warm-Sleep, bleibt weg)
+</code></pre>
+<p>Das Messverfahren sieht den Verlust also, und der Branch verhindert ihn.
+RXPS an (<code>balanced</code>, <code>agc.reset.interval 60</code>): 5 Minuten alle 17 s lesen, danach Reboot mit gespeichertem RXPS (8 Lesungen) und RXPS aus (3 Lesungen): <strong>31 Lesungen am RAK, alle <code>8b5=05</code>, keine abweichende</strong>, <code>get radio.rxps</code> <code>effective=armed,err=0,fail=0</code> (<code>logs/p5-rak-rxps.txt</code>); 5 Lesungen fielen in die Schlafphase des Chips (<code>busy0=1</code>) und lasen trotzdem 05.
+Heltec V3 (ove10): Warm-Sleep dreimal <code>after=05</code>, <code>ret=02,08ac,08b5</code> (<code>logs/p5-v3-c1.txt</code>); RXPS-Lauf gleich aufgebaut: <strong>31 Lesungen alle 05</strong>, 11 davon bei <code>busy0=1</code> (<code>logs/p5-v3-rxps.txt</code>). Negativkontrolle am Heltec nicht gemacht (der Codepfad ist derselbe wie am RAK).</p>
+<h2 id="punkt-6-rxps-balanced-im-dauerlauf-rak-und-heltec-v3-branch-image">Punkt 6: RXPS <code>balanced</code> im Dauerlauf (RAK und Heltec V3, Branch-Image)</h2>
+<p><strong>Ergebnis: bestanden für Stabilität, Verlustvergleich nicht belastbar.</strong> Jede Phase: der Companion sendet alle 15 s eine Nachricht auf <code>#fltest2</code>, der Beobachter zählt, wer sie weiterleitet (d8 = RAK, e0 = Heltec V3). <code>agc.reset.interval 60</code> auf beiden. Skript <code>tools/p6.sh</code>, Rohdaten <code>logs/p6.txt</code>, <code>p6-{A,B,C}.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>RXPS</th>
+<th>gesendet</th>
+<th>RAK (d8)</th>
+<th>Heltec V3 (e0)</th>
+<th>beide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>off</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+<td>40</td>
+</tr>
+<tr>
+<td>B</td>
+<td>balanced, 32 min</td>
+<td>130</td>
+<td>124</td>
+<td>130</td>
+<td>124</td>
+</tr>
+<tr>
+<td>C</td>
+<td>off</td>
+<td>40</td>
+<td>38</td>
+<td>40</td>
+<td>38</td>
+</tr>
+</tbody>
+</table>
+<p>Zustand am Ende von Phase B (RXPS an, 2798 s RAK und 2697 s Heltec Laufzeit seit dem Reset der Zähler):</p>
+<pre><code>RAK  desired=on,effective=armed,supported=yes,err=0,fail=0,level=6,catch=10.2,preamble=16,rx=25313,sleep=11882,erx=25016,eslp=11882
+     {&quot;recv&quot;:494,&quot;sent&quot;:171,&quot;flood_tx&quot;:170,&quot;recv_errors&quot;:2}  {&quot;errors&quot;:0,&quot;queue_len&quot;:0}
+V3   desired=on,effective=armed,supported=yes,err=0,fail=0,...,erx=25016,eslp=11882
+     {&quot;recv&quot;:424,&quot;sent&quot;:168,&quot;flood_tx&quot;:168,&quot;recv_errors&quot;:0}  {&quot;errors&quot;:0,&quot;queue_len&quot;:0}
+</code></pre>
+<p>Am Ende von Phase C: <code>desired=off,effective=continuous,err=0,fail=0</code>, <code>errors 0</code>, <code>queue_len 0</code> auf beiden. Kein Hänger, keine Neustarts (Uptime lief durchgehend).
+Verlust: Heltec V3 leitete in allen drei Phasen jede Nachricht weiter (210 von 210). Der RAK ließ in Phase B sechs von 130 aus (4,6 %), in Phase C mit RXPS aus zwei von 40 (5 %), in Phase A keine von 40. Einseitiger Fisher-Test <code>balanced</code> gegen <code>off</code> (6 von 130 gegen 2 von 80): p = 0,35, also kein belegter Unterschied, aber mit dieser Stichprobe auch kein Beleg für Gleichheit. Der RAK hatte in Phase B zwei <code>recv_errors</code>, danach keine neuen. Dass beim RAK schon ohne RXPS Nachrichten fehlten, deutet auf Kollisionen mit dem gleichzeitig sendenden Heltec V3 oder verpasste Mitschnitte beim Beobachter hin (Vermutung, nicht untersucht). Der PoC-Wert 0,54 % Verlust ist damit weder bestätigt noch widerlegt. Plan 2 <code>max</code> wurde nicht gemessen. Hinweis zu den Zählern: Phase C wurde nicht zurückgesetzt, die C-Zähler laufen seit dem Start von Phase B.</p>
+<h2 id="punkt-7-strom">Punkt 7: Strom</h2>
+<p><strong>NICHT GEMESSEN.</strong> Kein Messgerät am Brett lesbar (KB: kein Stromzähler am Brett). Die Wirkung von RXPS auf den Verbrauch ist hier nicht belegt. Nur die Registerprobe (<code>erx=25016</code>, <code>eslp=11882</code>) zeigt, dass der Duty-Cycle läuft (<code>effective=armed</code>).</p>
+<h2 id="punkt-12-plan-s1-umschalten-unter-verkehr">Punkt 12 (Plan): S1, Umschalten unter Verkehr</h2>
+<p><strong>Ergebnis: bestanden.</strong> Der Companion sendet 60 Floods im Sekundentakt (<code>tools/soak.py</code>, Tag p12). Währenddessen schalten beide Prüflinge je 25 Mal im Abstand von 1,5 s zwischen <code>set radio.rxps balanced</code> und <code>set radio.rxps off</code> um (RAK mit <code>tools/toggle.py</code> über Serial, Heltec V3 über die Hold-Sitzung), also auch während Sende- und Empfangsphasen. Vor dem Lauf <code>clear stats</code>.</p>
+<pre><code>RAK  Umschaltungen 25, Zeilen mit Error: 0; danach: recv 57, sent 39, flood_tx 39, recv_errors 0, errors 0, queue_len 0
+     desired=on,effective=armed,supported=yes,err=0,fail=0,...
+V3   Umschaltungen 25 (FIFO); danach: recv 87, sent 56, flood_tx 56, recv_errors 0, errors 0, queue_len 0
+     desired=on,effective=armed,supported=yes,err=0,fail=0,...
+</code></pre>
+<p>Der Beobachter sah 55 der 60 gesendeten Nachrichten, davon leitete der Heltec V3 alle 55 weiter und der RAK 24. Bei einer Nachricht pro Sekunde auf SF7 und 62,5 kHz ist der Kanal ausgelastet; warum der RAK weniger weiterleitet, wurde nicht untersucht (Vermutung, ungeprüft: Sendepause durch <code>af 1.25</code> und <code>rxdelay 2.5</code>). Keine Zähler <code>err</code>, <code>fail</code>, <code>recv_errors</code> oder <code>errors</code> stiegen, beide Geräte liefen nach den 25 Wechseln weiter und antworteten auf CLI. Dateien: <code>logs/p12.txt</code>, <code>p12-soak.txt</code>, <code>p12-rak-toggle.txt</code>, <code>p12.json</code>.</p>
+<h2 id="punkt-14-plan-rxps-datei-von-hand-kaputt">Punkt 14 (Plan): RXPS-Datei von Hand kaputt</h2>
+<p><strong>Ergebnis: bestanden (Heltec V3, Branch-Image).</strong> Die SPIFFS-Partition (0x670000, 0x180000) wurde ausgelesen, mit <code>mkspiffs -u</code> entpackt, in <code>prefs.json</code> <code>rxps_en:0</code> auf <code>1</code> und <code>rxps_level:6</code> auf <code>9</code> gesetzt, mit <code>mkspiffs -c -b 4096 -p 256 -s 1572864</code> neu gepackt und zurückgeschrieben (<code>Hash of data verified</code>). Nach dem Neustart:</p>
+<pre><code>ver                  -&gt; v1.19.0-filter2-test-1b7bcbbc (Build: 10-Dec-2026)
+get radio.rxps       -&gt; &gt; desired=off,effective=continuous,supported=yes,err=0,fail=0,level=6,catch=10.2,preamble=16,rx=25313,sleep=11882
+get name             -&gt; &gt; gt_v3   (restliche Prefs unverändert gelesen)
+</code></pre>
+<p>Eine ungültige Stufe mit gesetztem Schalter schaltet RXPS also nicht ein, die Stufe fällt auf den Standard 6 zurück. Am RAK nicht wiederholt (dieselbe <code>sanitiseRxPowerSavingConfig</code>). Dateien: <code>logs/p14-fs-before.bin</code>, <code>p14-fs-after.bin</code>, <code>p14-ove10-boot.txt</code>.</p>
+<h2 id="nicht-gepruft-und-einschrankungen">Nicht geprüft und Einschränkungen</h2>
+<ul>
+<li>Plan 1 Strom, Plan 4 F3 (48,5 Tage), Plan 5 Strom kappen bei <code>savePrefs</code>, Plan 6 F7 Nullschlüssel, Plan 11 (24 h Empfangsvergleich gegen Stock), Plan 7 über 24 h, Plan 2 mit <code>max</code>.</li>
+<li>Rückweg auf Stock 1.19 nicht gemessen, nur auf <code>filter1</code>.</li>
+<li>F6: Wirkung auf nRF52 am RAK mit macOS nicht auslösbar (auch <code>filter1</code> stallt nicht), darum NICHT VERIFIZIERT. Ein A/B-Test am T114 (der Stau stammt von dort) wurde nicht gemacht.</li>
+<li>Punkt 5 (0x8B5) lief mit einem lokalen Diagnose-Patch auf <code>1b7bcbbc</code>, der nicht im Branch ist (<code>logs/diag-agcbit.patch</code>). Die Aussage gilt für denselben Code plus Lesebefehle. Heltec V3: keine Negativkontrolle.</li>
+<li>Der Beobachter (Companion mit <code>meshcore</code> 2.3.19) hat bei Floods im Sekundentakt Lücken, die Zählungen sind Untergrenzen der Weiterleitungen.</li>
+<li>Ove10 trug vorher Regeln <code>denyf *</code>; für Punkt 2 <code>region allowf *</code> gesetzt (nur im Test, durch den Flash-Abzug wieder entfernt).</li>
+</ul>
+<h2 id="ruckbau-und-zustand-der-gerate">Rückbau und Zustand der Geräte</h2>
+<table>
+<thead>
+<tr>
+<th>Gerät</th>
+<th>Vorher</th>
+<th>Rückbau</th>
+<th>Beleg nachher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAK4631 <code>rak4631-6808</code></td>
+<td><code>v1.19.0-filter2-2cdd4fe1</code>, Name <code>fuota_dev_1.18</code>, 869.4625244/62.5/7/5, tx 1, repeat on, flood.max 64, agc 0, af 1.0, advert 60, flood.advert 3, 5 Werkseinträge</td>
+<td>serieller DFU <code>RAK_4631_repeater-v1.19.0-filter2-2cdd4fe1.zip</code> (SHA-256 <code>3974c01c…</code>), Werte gesetzt, Kanäle <code>#gtest</code> und <code>#fltest1</code> entfernt, Neustart</td>
+<td><code>logs/restore-rak-nach.txt</code>: alle Werte wie vorher, <code>get radio.rxps</code> = <code>??: radio.rxps</code>, Filterliste 1/1 mit den fünf Werkseinträgen</td>
+</tr>
+<tr>
+<td>Heltec V3 <code>heltecv3-ove10</code></td>
+<td>MeshObserver 0.1.0 (Marcels Observer-Firmware)</td>
+<td><code>esptool write-flash 0x0 img/heltecv3-ove10-flash-before.bin</code> (8 MB, SHA-256 <code>6c02c14b…</code>)</td>
+<td><code>Hash of data verified</code>; Boot: <code>MeshObserver 0.1.0 boot 20 origin Observer-CBB8 ... radio ok</code> (<code>logs/restore-ove10.log</code>)</td>
+</tr>
+<tr>
+<td>Heltec V3 <code>heltecv3-jork</code></td>
+<td>Repeater <code>v1.18.0-81dbae5</code>, Name <code>KiekR Test R1 NoPos</code>, tx 22</td>
+<td><code>write-flash 0x0 img/heltecv3-jork-flash-before.bin</code> (SHA-256 <code>e4bce194…</code>)</td>
+<td><code>Hash of data verified</code>; <code>ver</code>, Name, <code>get radio</code> <code>869.6179809,62.5,8,8</code>, tx 22, repeat on, flood.max 64 wie vorher (<code>logs/restore-heltec-nach.txt</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Abweichung RAK:</strong> Das ursprüngliche Admin-Passwort des RAK ist unbekannt (nicht lesbar und vorher nicht gesichert), es steht noch auf dem Testwert. Marcel muss es setzen, wenn er das Gerät wieder fernadministriert; über die serielle Konsole geht <code>password &lt;neu&gt;</code>. Das Admin-Passwort von jork und ove10 ist durch den Flash-Abzug wieder das alte.
+Übrige RAK-Werte, die ich im Test nicht angefasst habe (txdelay, int.thresh, lat, lon), blieben unverändert.</p>
+<h2 id="fallen-am-brett">Fallen am Brett</h2>
+<ul>
+<li><code>kb device claim</code> einzeln je Gerät, mehrere Geräte in einem Aufruf belegen nur das letzte.</li>
+<li>Port öffnen setzt einen ESP32 zurück (Zähler weg): Hold-Sitzung mit FIFO (<code>tools/hold.py</code>, <code>tools/v3.sh</code>).</li>
+<li>esptool liest bei 460800 und 921600 Baud Dateisystem-Abzüge fehlerhaft ("Invalid head of packet"), 230400 geht. Schreiben bei 460800 ging.</li>
+<li>Der Heltec V3 mit <code>serial-0001</code> hat in diesem Bestand SPIFFS, nicht LittleFS: <code>mkspiffs -u/-c</code> mit 4096/256, Prefs in <code>/prefs.json</code> sind keine strenge JSON (unquotierte Schlüssel).</li>
+<li>Companion-TX 1 dBm erreicht den ove10 nicht, 14 dBm schon.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

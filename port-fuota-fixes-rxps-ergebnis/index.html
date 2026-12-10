@@ -1,0 +1,1780 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for the open source MeshCore firmware">
+      
+      
+      
+        <link rel="canonical" href="https://meshcore-dev.github.io/meshcore/port-fuota-fixes-rxps-ergebnis/">
+      
+      
+        <link rel="prev" href="../payloads/">
+      
+      
+        <link rel="next" href="../qr_codes/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis - MeshCore Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../_stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#port-der-fuota-unabhangigen-fixes-und-von-rxps-in-den-filter-fork-ergebnis" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="MeshCore Docs" class="md-header__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MeshCore Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="MeshCore Docs" class="md-nav__button md-logo" aria-label="MeshCore Docs" data-md-component="logo">
+      
+  <img src="../_assets/meshcore.svg" alt="logo">
+
+    </a>
+    MeshCore Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/meshcore-dev/meshcore/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    meshcore-dev/meshcore
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli_commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../companion_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Companion Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Local Documentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Frequently Asked Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../geraetetest-port-fuota-fixes-rxps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hop_filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hop-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kiss_modem_protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MeshCore KISS Modem Protocol
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nrf52_power_management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nRF52 Power Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../number_allocations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Number Allocations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../packet_format/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packet Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path1_filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path1-Filter: Konzept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../payloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payload Format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-rebase-und-review-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Rebase und Review-Fixes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0. Rebase und Review-Fixes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#commits-alt-zu-neu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commits alt zu neu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#was-getan-wurde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Was getan wurde
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#k1-setter-gegen-stock-host-test-test_cli_k1_table-52-falle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        K1: Setter gegen Stock (Host-Test test_cli_k1_table, 52 Fälle)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-portiert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Portiert
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-update-und-ruckweg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Update und Rückweg
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-weggelassen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Weggelassen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-schon-in-119" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Schon in 1.19
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-abweichungen-vom-poc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Abweichungen vom PoC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-groen-gegen-main-2cdd4fe1-bytes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Größen gegen main (2cdd4fe1), Bytes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-geratetestplan-nichts-davon-ist-gemacht" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Gerätetestplan (nichts davon ist gemacht)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-offene-punkte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Offene Punkte
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qr_codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QR Codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../radio_presets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Radio Presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../review-port-fuota-fixes-rxps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Review: Branch t3/port-fuota-fixes-rxps (FUOTA-Fixes und RXPS)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stats_binary_frames/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stats Binary Frame Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminal_chat_cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Chat CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#0-rebase-und-review-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Rebase und Review-Fixes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0. Rebase und Review-Fixes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#commits-alt-zu-neu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commits alt zu neu
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#was-getan-wurde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Was getan wurde
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#k1-setter-gegen-stock-host-test-test_cli_k1_table-52-falle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        K1: Setter gegen Stock (Host-Test test_cli_k1_table, 52 Fälle)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-portiert" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Portiert
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-update-und-ruckweg" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Update und Rückweg
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-weggelassen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Weggelassen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-schon-in-119" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Schon in 1.19
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-abweichungen-vom-poc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Abweichungen vom PoC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-groen-gegen-main-2cdd4fe1-bytes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Größen gegen main (2cdd4fe1), Bytes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-geratetestplan-nichts-davon-ist-gemacht" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Gerätetestplan (nichts davon ist gemacht)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-offene-punkte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Offene Punkte
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/meshcore-dev/meshcore/edit/main/docs/port-fuota-fixes-rxps-ergebnis.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="port-der-fuota-unabhangigen-fixes-und-von-rxps-in-den-filter-fork-ergebnis">Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis</h1>
+<p>Branch <code>t3/port-fuota-fixes-rxps-2</code>, Basis <code>main</code> <code>2cdd4fe1</code> (Filter-Fork auf Stock <code>repeater-v1.19.0</code>). Der erste Port lag auf <code>e2334fc6</code>
+(Branch <code>t3/port-fuota-fixes-rxps</code>, Head <code>c8e0a489</code>, bleibt stehen); dieser Branch ist darauf rebased, siehe Abschnitt 0.
+Die Abschnitte 1 bis 5 beschreiben den ersten Port, 6 bis 9 sind auf den Stand dieses Branches gebracht.
+Quelle: PoC <code>meshcore-fuota-poc</code>, <code>origin/main</code> <code>91c425ca</code>. Alle Commits sind signiert, nichts ist gepusht oder gemergt,
+kein Gerät wurde geflasht. <strong>Nichts davon ist auf einem Gerät geprüft.</strong> Geprüft sind Host-Tests und Builds.</p>
+<p>Entscheidung (Marcel, 10.12.2026): Fixes und RXPS ab Werk aus. S2 (Leerlauf-Gate) und alle FUOTA-Teile bleiben weg.</p>
+<h2 id="0-rebase-und-review-fixes">0. Rebase und Review-Fixes</h2>
+<p>Review: <code>docs/review-port-fuota-fixes-rxps.md</code> (B1, S1, S2, K1 bis K3, H1 bis H5). Rebase auf <code>main</code> <code>2cdd4fe1</code>, alle Commits signiert,
+keine Claude-Attribution, nichts gepusht, kein Gerät geflasht. <strong>Nichts davon ist auf einem Gerät geprüft.</strong></p>
+<h3 id="commits-alt-zu-neu">Commits alt zu neu</h3>
+<table>
+<thead>
+<tr>
+<th>Alt (Kette bis <code>c8e0a489</code>)</th>
+<th>Neu</th>
+<th>Bemerkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>172e490b</code> F1</td>
+<td><code>4c54319d</code></td>
+<td>unverändert</td>
+</tr>
+<tr>
+<td><code>60bcffa4</code> F5</td>
+<td><code>c52ef734</code></td>
+<td>auto-gemergt mit <code>0d376f49</code> (begrenzte Argument-Kopien)</td>
+</tr>
+<tr>
+<td><code>0c1c84b6</code> F6</td>
+<td><code>d635d5d5</code></td>
+<td>unverändert</td>
+</tr>
+<tr>
+<td><code>98e3a07f</code> F3</td>
+<td><code>2b888b67</code></td>
+<td>unverändert</td>
+</tr>
+<tr>
+<td><code>5c7d0d1c</code> F4</td>
+<td><strong>verworfen</strong></td>
+<td><code>main</code> hat <code>0d15f901</code> (<code>AtomicFile</code>: Temp-Datei, Größenprüfung, <code>rename</code>, Rückfall bei vollem Flash). Von F4 bleibt nichts übrig (Suche nach <code>PrefsFile</code>, <code>prefsSaveAtomic</code>, <code>prefsDropStale</code>, <code>test_prefs_atomic</code>: nur noch Erwähnungen in diesem Bericht). Kein anderer Commit hing davon ab</td>
+</tr>
+<tr>
+<td><code>5b564adc</code> F7</td>
+<td><code>b7e4faf4</code></td>
+<td>Commit-Text ohne den PoC-Branchnamen (K2), nur der PoC-Commit <code>4af2aab3</code> als Quelle</td>
+</tr>
+<tr>
+<td><code>c5ba07fd</code> F2 Teil 1</td>
+<td><code>76f9c8be</code></td>
+<td>unverändert</td>
+</tr>
+<tr>
+<td><code>2bfc0a89</code> RXPS</td>
+<td><code>aff19f2b</code></td>
+<td>Konflikt in <code>CommonCLI.h</code> gelöst: <code>extra_sf</code> (<code>b6e3222a</code>) und die <code>rxps_*</code>-Keys stehen beide im <code>RadioPrefs</code>. <code>loadPrefs</code>/<code>savePrefs</code> in <code>CommonCLI.cpp</code> blieben die von <code>main</code></td>
+</tr>
+<tr>
+<td><code>696a6e4a</code> F2 Teil 2</td>
+<td><code>44de4431</code></td>
+<td>unverändert</td>
+</tr>
+<tr>
+<td><code>f04e2aef</code> Doku</td>
+<td><code>d0f39102</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>c8e0a489</code> Bericht</td>
+<td><code>217c4c84</code></td>
+<td>dieser Bericht, hier aktualisiert</td>
+</tr>
+<tr>
+<td>neu</td>
+<td><code>9ded8e50</code></td>
+<td>RXPS: <code>rxps_*</code> beim Laden auf gültige Bereiche prüfen (<code>sanitisePrefs</code>)</td>
+</tr>
+<tr>
+<td>neu</td>
+<td><code>c11519b5</code></td>
+<td>S1: TCXO nicht während des Sendens umstellen</td>
+</tr>
+<tr>
+<td>neu</td>
+<td><code>f65be6c9</code></td>
+<td>K1: Setter nehmen an, was Stock mit gleicher Bedeutung annimmt</td>
+</tr>
+<tr>
+<td>neu</td>
+<td><code>0bb89bbf</code></td>
+<td>K3: überlaufsichere Zeitdifferenzen</td>
+</tr>
+<tr>
+<td>neu</td>
+<td><code>e4c49890</code></td>
+<td>Doku: README und <code>cli_commands.md</code></td>
+</tr>
+<tr>
+<td>neu</td>
+<td>(dieser Commit)</td>
+<td>Bericht und Review-Datei im Repo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="was-getan-wurde">Was getan wurde</h3>
+<ul>
+<li><strong>B1 (Rebase):</strong> siehe Tabelle. Zusammenführung mit <code>sanitisePrefs()</code>: neue Funktion <code>sanitiseRxPowerSavingConfig()</code> (inline in <code>RXPowerSaving.h</code>,
+  damit sie auch in <code>MC_NO_RXPS</code>-Builds existiert), aufgerufen am Ende von <code>CommonCLI::sanitisePrefs()</code> und damit von beiden Ladern.
+  <code>enabled</code> wird 0 oder 1. Level über 8 und manuelle Zeiten (Level 0) außerhalb 1 ms bis 30 s schalten RXPS <strong>aus</strong> (nie in einen Wert
+  umbiegen, den der Betreiber nicht verlangt hat). Eine unbekannte Preamble wird das sichere Profil 16 (wie <code>normalizeRxPowerSavingConfig</code>), eine
+  Zeit außerhalb des Bereichs der Standardwert. Ob die Zeiten zu SF/BW und zum Funkchip passen, entscheidet weiter <code>applyRxPowerSavingConfig</code> beim Start.
+  Änderung gegenüber dem ersten Port: ein Level über 8 blieb dort als "gewünscht" stehen und zeigte den Fehler in <code>get radio.rxps</code>, jetzt steht RXPS danach auf aus.
+  Tests: 3 neue Fälle in <code>test_rxps_prefs</code>.</li>
+<li><strong>S1:</strong> <code>setRxPowerSaving()</code> stellt den TCXO nicht mehr in <code>STATE_TX_WAIT</code> um. Der ganze Aufruf wird vorgemerkt (<code>_rx_ps_apply_pending</code>, der letzte Aufruf gewinnt)
+  und in <code>loop()</code> ausgeführt, sobald der Sender fertig ist (Ein- und Ausschalten). Der Review-Test ist als echter Test in <code>test_rxps_wrapper</code>
+  aufgenommen, dazu drei weitere. <strong>Vorher rot</strong> (neue Tests, alter Code): <code>17 test cases: 3 failed, 13 succeeded</code>; es schlugen der Review-Test, "Ausschalten während des Sendens"
+  und "der letzte Aufruf gewinnt" fehl. <strong>Nachher grün:</strong> <code>16 test cases: 16 succeeded</code>.</li>
+<li><strong>K3:</strong> <code>millisElapsed()</code> (<code>src/helpers/MillisElapsed.h</code>) kennt den nRF52-Umlauf bei 4.194.304.000 ms. Die einfache <code>unsigned</code>-Differenz reicht dort nicht:
+  über den Umlauf ist sie um 100.663.296 ms zu groß (der Test zeigt das). Benutzt in <code>UsbCdcGuard.cpp</code> (<code>usb_wait_since</code>) und <code>RadioLibWrappers.cpp</code> (<code>_nf_last_calib</code>).
+  Test: <code>test_millis_elapsed.cpp</code> (4 Fälle). <strong>Nicht geändert:</strong> <code>_nf_calib_deadline</code> und die Dispatcher-Zeitgeber rechnen mit <code>millis()</code> wie Stock (höchstens eine zu früh beendete 5-s-Messung, einmal alle 48,5 Tage).</li>
+<li><strong>F2</strong> bleibt wie im Branch (Marcels Entscheidung 10.12.: 0x8B5 auf allen SX1262-Boards). <strong>Unterschied zu Stock</strong>, jetzt in der README genannt: Stock setzt das Register nur
+  auf den Boards, die den Patch definieren (Heltec V4 und wenige weitere), dieser Fork auf allen SX1262-Boards, auch mit RXPS aus. Die Wirkung auf Boards ohne die Heltec-Front-End ist nicht gemessen
+  (Gerätetest Punkt 11).</li>
+</ul>
+<h3 id="k1-setter-gegen-stock-host-test-test_cli_k1_table-52-falle">K1: Setter gegen Stock (Host-Test <code>test_cli_k1_table</code>, 52 Fälle)</h3>
+<p>Regel (Marcel): alles annehmen, was Stock mit gleicher Bedeutung annimmt. Abgelehnt wird Müll, Überlauf, außerhalb des Stock-Bereichs und was Stock still anders las, als der Betreiber meint.
+Die Spalte "Stock" ist <strong>aus dem Stock-Code abgeleitet</strong> (atoi, atof, Präfixvergleich, <code>constrain</code>), nicht gegen eine Stock-Firmware gemessen. "Jetzt" ist die tatsächliche Ausgabe der neuen Parser im Test (<code>pio test -e native -f test_cli_strict -v</code> druckt die volle Tabelle).</p>
+<table>
+<thead>
+<tr>
+<th>Setter</th>
+<th>Eingabe</th>
+<th>Stock</th>
+<th>Jetzt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tx</td>
+<td><code>20</code>, <code>22</code>, <code>30</code>, <code>-9</code></td>
+<td>gespeichert</td>
+<td>gespeichert</td>
+</tr>
+<tr>
+<td>tx</td>
+<td><code>20.0</code></td>
+<td>20</td>
+<td><strong>20</strong> (Dezimalpunkt mit nur Nullen, gleicher Wert)</td>
+</tr>
+<tr>
+<td>tx</td>
+<td><code>20.5</code></td>
+<td>20 (Hälfte still weg)</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>tx</td>
+<td><code>31</code>, <code>-10</code></td>
+<td>gespeichert, beim nächsten Start auf 30 / -9 geklemmt</td>
+<td>abgelehnt (Stock-Bereich -9..30)</td>
+</tr>
+<tr>
+<td>tx</td>
+<td><code>abc</code>, leer, <code>5 6</code></td>
+<td>0, 0, 5</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>repeat</td>
+<td><code>on</code>, <code>ON</code>, <code>On</code>, <code>1</code>, <code>true</code></td>
+<td>an</td>
+<td><strong>an</strong></td>
+</tr>
+<tr>
+<td>repeat</td>
+<td><code>off</code></td>
+<td>aus</td>
+<td>aus</td>
+</tr>
+<tr>
+<td>repeat</td>
+<td><code>OFF</code>, <code>0</code>, <code>false</code></td>
+<td><strong>an</strong> (nicht, was getippt wurde)</td>
+<td><strong>aus</strong> (die Antwort nennt den Zustand)</td>
+</tr>
+<tr>
+<td>repeat</td>
+<td><code>offxyz</code>, <code>maybe</code>, leer</td>
+<td>aus / an / an</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>cad</td>
+<td><code>on</code>, <code>off</code></td>
+<td>an / aus</td>
+<td>an / aus</td>
+</tr>
+<tr>
+<td>cad</td>
+<td><code>ON</code>, <code>1</code></td>
+<td><strong>aus</strong> (nicht, was gemeint war)</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>lat</td>
+<td><code>53.5</code>, <code>+53.5</code>, <code>.5</code>, <code>5.35e1</code></td>
+<td>gespeichert</td>
+<td><strong>gespeichert</strong> (Exponent wieder erlaubt)</td>
+</tr>
+<tr>
+<td>lat</td>
+<td><code>53,5</code></td>
+<td>53 (Rest still weg)</td>
+<td>abgelehnt, Meldung nennt den Dezimalpunkt</td>
+</tr>
+<tr>
+<td>lat</td>
+<td><code>53.5abc</code>, <code>abc</code>, <code>91</code></td>
+<td>53.5, 0, 91</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>agc.reset.interval</td>
+<td><code>0</code>, <code>17</code>, <code>1020</code></td>
+<td>gespeichert (Antwort zeigt 16 für 17)</td>
+<td>gespeichert</td>
+</tr>
+<tr>
+<td>agc.reset.interval</td>
+<td><code>5000</code></td>
+<td>auf 1020 begrenzt, Antwort zeigt es</td>
+<td><strong>1020</strong> (wie Stock, Antwort zeigt es)</td>
+</tr>
+<tr>
+<td>agc.reset.interval</td>
+<td><code>-5</code>, <code>abc</code>, <code>5000000000</code></td>
+<td>0 (aus), 0, 1020</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>multi.acks</td>
+<td><code>0</code>, <code>1</code></td>
+<td>gespeichert</td>
+<td>gespeichert</td>
+</tr>
+<tr>
+<td>multi.acks</td>
+<td><code>2</code></td>
+<td>gespeichert, läuft mit 2, beim nächsten Start auf 1</td>
+<td>abgelehnt (dokumentiert 0 oder 1)</td>
+</tr>
+<tr>
+<td>powersaving</td>
+<td><code>status</code></td>
+<td>zeigt den Zustand</td>
+<td><strong>zeigt den Zustand</strong></td>
+</tr>
+<tr>
+<td>powersaving</td>
+<td><code>on</code>, <code>off</code></td>
+<td>setzt</td>
+<td>setzt</td>
+</tr>
+<tr>
+<td>powersaving</td>
+<td><code>onx</code></td>
+<td>setzt an</td>
+<td>abgelehnt</td>
+</tr>
+<tr>
+<td>powersaving</td>
+<td><code>ON</code>, <code>foo</code></td>
+<td>zeigt den Zustand</td>
+<td>abgelehnt (<code>Error, on, off or status</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Ein Dezimalpunkt mit nur Nullen (<code>5.0</code>, <code>5.</code>) ist bei allen ganzzahligen Settern wie in Stock die Zahl. Entscheidungen, die ich getroffen habe und die du ändern kannst:
+<code>repeat OFF/0/false</code> wird als aus angenommen (Stock ließ repeat an), <code>powersaving ON</code> wird abgelehnt statt still den Zustand zu zeigen, <code>multi.acks 2</code> bleibt abgelehnt.</p>
+<h2 id="1-portiert">1. Portiert</h2>
+<table>
+<thead>
+<tr>
+<th>Einheit</th>
+<th>Neuer Commit</th>
+<th>PoC-Quellen</th>
+<th>Was</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><code>172e490b</code></td>
+<td>952eb4c2, ceb77d2c</td>
+<td><code>sx126xWakeUp</code> (1000 us nach SetSleep, <code>standby(...,false)</code>), AGC-Reset weckt den Chip vor den Registerzugriffen</td>
+</tr>
+<tr>
+<td>F5</td>
+<td><code>60bcffa4</code></td>
+<td>dc089336, 1a2bb278, 016c41b6, 63c985f6</td>
+<td><code>CliStrict.h</code>: Setter lesen Zahlen und on/off ganz, mit Bereichsprüfung, Fehler statt stillem <code>atoi</code></td>
+</tr>
+<tr>
+<td>F6</td>
+<td><code>0c1c84b6</code></td>
+<td>2a13c48b, 7583e23c</td>
+<td>nRF52: <code>UsbCdcGuard.cpp</code> mit <code>--wrap</code> auf TinyUSB, USB-Ausgabe hält die Hauptschleife nicht mehr an</td>
+</tr>
+<tr>
+<td>F3</td>
+<td><code>98e3a07f</code></td>
+<td>90eace9a, a2a0397c, e4e8f11f</td>
+<td><code>MonotonicMillis</code>: Uhr und Uptime springen nicht beim nRF52-<code>millis()</code>-Überlauf (4.194.304.000 ms)</td>
+</tr>
+<tr>
+<td>F4</td>
+<td><code>5c7d0d1c</code> (<strong>verworfen</strong>)</td>
+<td>be3f2a29, b032da1d, 9115cd0d</td>
+<td><code>PrefsFile.h</code>: <code>/prefs.json</code> über Temp-Datei und <code>rename</code>. In <code>main</code> ist das mit <code>0d15f901</code> (<code>AtomicFile</code>) besser gelöst, siehe Abschnitt 0</td>
+</tr>
+<tr>
+<td>F7</td>
+<td><code>5b564adc</code></td>
+<td>4af2aab3</td>
+<td><code>Ed25519PubkeyCheck</code>: Verify lehnt Nullschlüssel und unmögliche Signaturen vor dem CC310 ab</td>
+</tr>
+<tr>
+<td>F2 Teil 1</td>
+<td><code>c5ba07fd</code></td>
+<td>4b3c87e7, 35a99212</td>
+<td>AGC-Lockup-Register 0x8B5 auf allen SX1262-Boards (Upstream #3824), Register nur nach geglücktem Wake</td>
+</tr>
+<tr>
+<td>S1 (RXPS)</td>
+<td><code>2bfc0a89</code></td>
+<td>fca752ad, cb2134f5, 1f45d266, 2dd31c6b, 19ee288c, dd76a226, 3fde5d0a, 3702fcfe, 80edbd7b</td>
+<td>RX-Duty-Cycle SX1262 und LR1110, <code>set/get radio.rxps</code>, ab Werk aus</td>
+</tr>
+<tr>
+<td>F2 Teil 2</td>
+<td><code>696a6e4a</code></td>
+<td>3b5f880a</td>
+<td>0x8B5 in der Retention-Liste, Nachziehen nach RXPS aus und nach verlorenem Wake</td>
+</tr>
+<tr>
+<td>Doku</td>
+<td><code>f04e2aef</code></td>
+<td></td>
+<td>README und <code>docs/cli_commands.md</code> (englisch)</td>
+</tr>
+</tbody>
+</table>
+<p>Der Bericht selbst steht im Commit danach.</p>
+<p>RXPS im Detail: nur die geschützten Level 1 bis 8, manuelle Zeiten nur innerhalb der Datenblatt-Bedingung, B2-Fix (Level
+oder Preamble über 255 in einer von Hand editierten Datei läuft nicht mehr ins <code>uint8_t</code>), resetAGC zerlegt den Duty Cycle
+nicht mehr. Prefs-Keys <code>rxps_en</code>, <code>rxps_rx_us</code>, <code>rxps_sleep_us</code>, <code>rxps_level</code>, <code>rxps_preamble</code> stehen am Ende des
+<code>radio</code>-Abschnitts.</p>
+<h2 id="2-update-und-ruckweg">2. Update und Rückweg</h2>
+<p>Host-Test <code>test/test_rxps_prefs</code> (Fälle <code>UpdateFromAnOldBuildKeepsRxpsOffAndEveryValue</code>,
+<code>TheSecondSaveWritesTheKeysOffAndChangesNothingElse</code>, <code>WayBackToStockIgnoresTheRxpsKeysAndKeepsTheRest</code>):</p>
+<ul>
+<li>Eine <code>/prefs.json</code> ohne <code>rxps_*</code> (Stock 1.19 und <code>repeater-v1.19.0-filter1</code> schreiben keine) lädt mit <code>rxps.enabled == 0</code>.
+  Alle anderen Werte (Name, freq, bw, sf, cr, tx, advert_interval, flood_max, loop_detect, agc_int, hash_mode, multi_ack,
+  cad) bleiben.</li>
+<li>Das zweite Speichern schreibt die <code>rxps_*</code> Keys mit <code>rxps_en:0</code>. Schneidet man die Keys wieder heraus, ist die Datei
+  Byte für Byte die der alten Version (nichts anderes verschiebt sich).</li>
+<li>Rückweg: ein minimaler Stock-Leser (<code>ConfigSerializer</code> ohne <code>rxps_*</code>) liest eine Datei mit eingeschaltetem RXPS ohne
+  Fehler und behält adv, sf, cr, bw, agc_int. Das ist der gleiche Parser wie in Stock, aber <strong>nicht mit der Stock-Firmware
+  auf einem Board</strong> probiert.</li>
+<li>Der Legacy-Pfad <code>/com_prefs</code> (<code>loadPrefsInt</code>) liest feste Felder und kennt <code>rxps</code> nicht, <code>rxps</code> bleibt auf dem
+  Konstruktorwert aus. Das ist Code-Lesen, kein eigener Test.</li>
+</ul>
+<h2 id="3-weggelassen">3. Weggelassen</h2>
+<ul>
+<li>S2 (Leerlauf-Gate): laut Auftrag nicht portiert.</li>
+<li>FUOTA-Teile: <code>FuotaRxps.h</code>, <code>rxps_suspend</code>, <code>setRxPowerSavingSuspended</code>, <code>status.suspended</code>, <code>MESHCORE_FUOTA</code>-Gating,
+  <code>standbyNow</code>/<code>restartRecv</code>/<code>receivingNow</code>, Tests <code>test_fuota_suspend</code>.</li>
+<li>Release-Grenzen und Werkswerte aus PoC 95912cf5 und ecfbce1a (stehen im Auftrag nicht drin, ändern Werkswerte).</li>
+<li><code>fuota_fixed</code>/clkreboot, Nullkey-Diagnose (PoC), F3 für den Room-Server (913d6468): der Room-Server ist im Fork unverändert.</li>
+<li><code>test_fuota_rxps</code> wurde als <code>test_rxps_timing</code> übernommen, es nutzt nichts von FUOTA (nur die Datei hieß so).</li>
+</ul>
+<h2 id="4-schon-in-119">4. Schon in 1.19</h2>
+<ul>
+<li>CC310-Mutex-Workaround (PR #3849) in <code>src/Identity.cpp</code>: bleibt zusätzlich zur Vorprüfung aus F7 stehen (Abweichung
+  vom PoC, der ihn ersetzt hat).</li>
+<li><code>get tx</code> mit negativem Wert.</li>
+<li>Der AGC-Register-Patch #3824 war in 1.19 <strong>nicht</strong> drin (daher F2).</li>
+</ul>
+<h2 id="5-abweichungen-vom-poc">5. Abweichungen vom PoC</h2>
+<ul>
+<li>RXPS ist auf STM32WL (<code>wio-e5-mini_repeater</code>, <code>nucleo_wl55jc_repeater</code>) per <code>-D MC_NO_RXPS=1</code> in <code>[stm32_base]</code>
+  ausgeschaltet, <code>RXPowerSaving.cpp</code> und <code>RXPowerSavingCLI.cpp</code> sind dort leer, <code>set radio.rxps</code> ist "Unknown command".
+  Grund: wio-e5-mini hat nur 6660 B Flash frei (main), mit RXPS lief der Flash um 1492 B über. Mit dem Gate wächst es um 2976 B (alle Fixes zusammen), Rest 3684 B.</li>
+<li><code>isValidRxPowerSavingPeriod</code> steht inline in <code>RXPowerSaving.h</code>.</li>
+<li>Der Prefs-Test benutzt einen eigenen <code>print(double)</code> im Capture-Stream, die Mock-Streams drucken sonst keine Floats.</li>
+</ul>
+<h2 id="6-groen-gegen-main-2cdd4fe1-bytes">6. Größen gegen main (<code>2cdd4fe1</code>), Bytes</h2>
+<p>Gebaut mit <code>pio run -e &lt;env&gt;</code> (<code>FIRMWARE_VERSION=test</code>), main in einem eigenen Worktree auf <code>2cdd4fe1</code>. "frei" ist der Restflash des Branches.</p>
+<table>
+<thead>
+<tr>
+<th>Env</th>
+<th>Flash main</th>
+<th>Flash Branch</th>
+<th>Delta</th>
+<th>frei (Branch)</th>
+<th>RAM main</th>
+<th>RAM Branch</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAK_4631_repeater</td>
+<td>503952</td>
+<td>522608</td>
+<td>+18656</td>
+<td>292496</td>
+<td>39288</td>
+<td>39424</td>
+<td>+136</td>
+</tr>
+<tr>
+<td>Heltec_v3_repeater</td>
+<td>1203685</td>
+<td>1215681</td>
+<td>+11996</td>
+<td>2126655</td>
+<td>64304</td>
+<td>64424</td>
+<td>+120</td>
+</tr>
+<tr>
+<td>Heltec_v3_repeater_bridge_espnow</td>
+<td>1214077</td>
+<td>1225997</td>
+<td>+11920</td>
+<td>2116339</td>
+<td>65968</td>
+<td>66080</td>
+<td>+112</td>
+</tr>
+<tr>
+<td>Heltec_ct62_repeater_bridge_espnow</td>
+<td>1187202</td>
+<td>1199474</td>
+<td>+12272</td>
+<td>766606</td>
+<td>57108</td>
+<td>57220</td>
+<td>+112</td>
+</tr>
+<tr>
+<td>wio-e5-mini_repeater</td>
+<td>224060</td>
+<td>227244</td>
+<td>+3184</td>
+<td><strong>2132</strong></td>
+<td>18796</td>
+<td>18908</td>
+<td>+112</td>
+</tr>
+<tr>
+<td>nucleo_wl55jc_repeater</td>
+<td>213652</td>
+<td>216836</td>
+<td>+3184</td>
+<td>12540</td>
+<td>18700</td>
+<td>18812</td>
+<td>+112</td>
+</tr>
+<tr>
+<td>PicoW_repeater</td>
+<td>545080</td>
+<td>555352</td>
+<td>+10272</td>
+<td>1013416</td>
+<td>86996</td>
+<td>87112</td>
+<td>+116</td>
+</tr>
+<tr>
+<td>wio_wm1110_repeater</td>
+<td>381256</td>
+<td>398184</td>
+<td>+16928</td>
+<td>412824</td>
+<td>36140</td>
+<td>36268</td>
+<td>+128</td>
+</tr>
+<tr>
+<td>Tbeam_SX1276_repeater</td>
+<td>1229973</td>
+<td>1239717</td>
+<td>+9744</td>
+<td>726363</td>
+<td>62868</td>
+<td>62980</td>
+<td>+112</td>
+</tr>
+<tr>
+<td>wio-e5-repeater_bridge_rs232</td>
+<td>219100</td>
+<td>222276</td>
+<td>+3176</td>
+<td>7100</td>
+<td>20648</td>
+<td>20760</td>
+<td>+112</td>
+</tr>
+</tbody>
+</table>
+<p><strong>STM32WL:</strong> <code>wio-e5-mini_repeater</code> hat noch <strong>2132 B</strong> Flash frei (99,1 %), im ersten Port 3684 B, im Review-Probemerge 2628 B. Der nächste kleine Fix auf <code>main</code> kann es kippen. <code>wio-e5-repeater_bridge_rs232</code>: 7100 B frei (96,9 %).
+Die K1-Änderung kostete rund 500 B auf STM32WL.</p>
+<p><strong>Matrix:</strong> alle 154 Repeater-Envs aus <code>release_matrix.py</code> gebaut: <strong>152 bauen, 2 scheitern</strong>, beide scheitern auch auf <code>main</code> <code>2cdd4fe1</code> (Flash-Überlauf):
+<code>LilyGo_T3_STM32_repeater</code> (Branch 7592 B zu groß, main 4408 B) und <code>LilyGo_T3_STM32_repeater_ina219</code> (Branch 10872 B, main 7688 B). Der Branch macht beide um 3184 B größer, sie sind schon auf <code>main</code> kaputt.
+Hinweis zum Lauf: die PlatformIO-Registry hing zeitweise bei Downloads (Verbindung blieb offen ohne Antwort); die Läufe wurden mit Zeitlimit und Wiederholung neu gestartet, am Quellcode wurde dafür nichts geändert.</p>
+<h2 id="7-tests">7. Tests</h2>
+<p><code>pio test -e native -e native_rxps_prefs -e native_rxps_wrapper -e native_crypto</code>: <strong><code>369 test cases: 1 skipped, 368 succeeded</code></strong>. Der eine Skip ist
+<code>ChannelFilterRealCrypto.OnlyInEnvNativeCrypto</code> (läuft nur in <code>native_crypto</code>), nicht neu. Einzeln: <code>native_rxps_wrapper</code> 16 von 16, <code>native_rxps_prefs</code> 26 von 26,
+<code>native_crypto</code> 3 von 3. Neu seit dem ersten Port: <code>test_cli_k1_table</code> (K1), <code>test_millis_elapsed</code> (K3), 3 Fälle <code>sanitiseRxPowerSavingConfig</code>, 4 Fälle S1.
+<code>test_prefs_atomic</code> (F4) entfällt.</p>
+<h2 id="8-geratetestplan-nichts-davon-ist-gemacht">8. Gerätetestplan (nichts davon ist gemacht)</h2>
+<ol>
+<li><strong>Strom messen</strong>, RAK4631 oder Heltec V3 mit Messgerät in der Versorgung: Funkstrom mit <code>set radio.rxps off</code> und mit
+   <code>balanced</code>, je 10 Minuten im Leerlauf. Erst das ergibt, ob RXPS etwas bringt. Der Verbrauch ist <strong>ungemessen</strong>.</li>
+<li><strong>Paketverlust</strong> mit <code>balanced</code> und <code>max</code> gegen <code>off</code>: ein zweites Gerät sendet 200 Adverts, auf dem Repeater <code>stats-packets</code>
+   und <code>stats-radio</code> vergleichen. Im PoC stand 0,54 % Verlust bei <code>balanced</code>. Mit <code>int.thresh</code> ungleich 0 und ohne <code>cad on</code> extra messen (H1).</li>
+<li>nRF52: USB-Port 60 s offen halten, ohne dass ein Terminal liest, und prüfen, dass LoRa weiterläuft (F6).</li>
+<li>nRF52: Uptime und Uhr nach dem <code>millis()</code>-Überlauf (nach 48,5 Tagen Laufzeit) prüfen, kein Sprung (F3); dabei keine verworfene USB-Ausgabe und keine zu frühe Rauschmessung (K3).</li>
+<li>Strom während <code>savePrefs</code> kappen (nRF52 und STM32), danach muss <code>/prefs.json</code> lesbar sein. Das testet jetzt <code>AtomicFile</code> aus <code>main</code> (<code>0d15f901</code>), nicht mehr F4.</li>
+<li>nRF52 mit CC310: Advert mit Nullschlüssel gegen den Patch senden, der Repeater darf nicht hängen (F7).</li>
+<li><code>agc.reset.interval</code> ungleich 0 auf SX1262, 24 Stunden, kein Hänger und <code>get radio.rxps</code> zeigt <code>err=0</code> (F1, F2).</li>
+<li>Mit RXPS an prüfen, dass Bit 0 von Register 0x8B5 nach den Duty-Cycle-Schlafphasen gesetzt bleibt (braucht einen Debug-Build, es gibt keinen CLI-Befehl dafür) (F2 Teil 2).</li>
+<li>Update von Stock 1.19 und von <code>repeater-v1.19.0-filter1</code> über eine laufende Datei: <code>get radio.rxps</code> zeigt <code>desired=off</code>,
+   <code>get radio</code> und <code>get tx</code> unverändert, dann zurück auf Stock.</li>
+<li>ESP32-Gegenprobe (Heltec V3): RXPS an und aus, <code>ver</code> und Empfang.</li>
+<li><strong>F2 auf einem Nicht-Heltec-Board</strong> (RAK4631 oder T114) mit RXPS aus: Empfangsvergleich (RSSI/SNR, empfangene Adverts gleicher Quelle) gegen einen Stock-1.19-Repeater am selben Ort, 24 Stunden.</li>
+<li><strong>S1:</strong> Repeater leitet Pakete weiter (zweites Gerät sendet Floods im Sekundentakt), dabei <code>set radio.rxps balanced</code> und <code>off</code> im Wechsel über Serial; kein Paket darf mitten im Senden abbrechen, <code>stats-radio</code> zeigt keine TX-Fehler.</li>
+<li><strong>K1:</strong> Skript mit den Befehlen der Tabelle in Abschnitt 0 gegen den Repeater laufen lassen (<code>set tx 20.0</code>, <code>set repeat ON</code>, <code>set agc.reset.interval 5000</code>, <code>powersaving status</code> und die Ablehnungen), danach <code>get</code>-Werte vergleichen.</li>
+<li><strong>RXPS-Datei von Hand kaputt:</strong> <code>/prefs.json</code> mit <code>rxps_level:9</code> und <code>rxps_en:1</code> auf dem Gerät ablegen, nach dem Start muss <code>get radio.rxps</code> aus zeigen.</li>
+</ol>
+<h2 id="9-offene-punkte">9. Offene Punkte</h2>
+<p>Aus dem Review, <strong>nicht gefixt</strong> (nur geführt):</p>
+<ul>
+<li><strong>H1:</strong> RXPS an: Kanalprüfung (<code>isReceivingPacket()</code>, <code>int.thresh</code>-Zweig in <code>isChannelActive()</code>) ist in der Schlafphase blind, bei Standard etwa die Hälfte der Zeit. <code>cad on</code> fängt es ab. Im Code kommentiert, nicht in der Doku.</li>
+<li><strong>H2:</strong> Flash auf STM32WL: <code>wio-e5-mini_repeater</code> 2132 B frei (Abschnitt 6).</li>
+<li><strong>H3:</strong> RXPS in Raumserver und Sensor: <code>NodePrefs</code> gehört auch ihnen, nur <code>simple_repeater/MyMesh.cpp</code> ruft <code>applyRxPowerSaving</code>. Nur Repeater werden ausgeliefert.</li>
+<li><strong>H4:</strong> Bekanntes Rennen <code>recvRaw</code> (RXPS an): zwischen <code>isPacketReady()</code> und <code>state = STATE_IDLE</code> kann <code>setFlag()</code> ein Paket melden, das überschrieben wird. Stock hat dieselbe Lücke, mit RXPS ist der Abschnitt länger. Kein Test, Wirkung ungemessen.</li>
+<li><strong>H5:</strong> F7 Kosten: Rechenzeit und Stack der Vorprüfung auf nRF52 ungemessen (Kommentar nennt 0,5 bis 0,7 KB).</li>
+</ul>
+<p>Weitere:</p>
+<ul>
+<li><code>_nf_calib_deadline</code> und die Dispatcher-Zeitgeber rechnen mit rohem <code>millis()</code> (wie Stock): am nRF52-Umlauf höchstens eine zu früh beendete 5-s-Messung.</li>
+<li>0,54 % Paketverlust bei <code>balanced</code> im PoC, im Fork nicht erneut gemessen. RXPS auf ESP32: Build ok, Lauf ungeprüft.</li>
+<li>SX1268, LLCC68 und STM32WLx bekommen das Register 0x8B5 nach dem AGC-Reset nicht (nur <code>CustomSX1262</code>). Sie hatten es vorher auch nicht.</li>
+<li>F2: Wirkung von 0x8B5 Bit 0 außerhalb der Heltec-Boards ungemessen; die Retention-Liste mit zwei Einträgen ist aus dem PoC übernommen und nicht gegen das Datenblatt geprüft.</li>
+<li>K1: "Stock" in der Tabelle ist aus dem Code abgeleitet, nicht auf einem Gerät mit Stock-Firmware gemessen.</li>
+<li>Stock-Firmware auf einem Board mit einer RXPS-Datei: nur über den baugleichen Parser getestet.</li>
+<li>Das FUOTA-Vorhaben selbst (<code>rxps_suspend</code>) hat keine Schnittstelle mehr im Fork.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

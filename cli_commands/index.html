@@ -769,6 +769,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rx-power-saving-rxps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RX power saving (RXPS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#view-or-change-the-lora-fem-receive-path-gain-state-on-supported-boards" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1906,6 +1917,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../geraetetest-port-fuota-fixes-rxps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gerätetest: Port der FUOTA-Fixes und RXPS (Branch t3/port-fuota-fixes-rxps-2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hop_filter/" class="md-nav__link">
         
   
@@ -2095,6 +2133,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../port-fuota-fixes-rxps-ergebnis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Port der FUOTA-unabhängigen Fixes und von RXPS in den Filter-Fork: Ergebnis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../qr_codes/" class="md-nav__link">
         
   
@@ -2130,6 +2195,33 @@
     
   
     Radio Presets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../review-port-fuota-fixes-rxps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Review: Branch t3/port-fuota-fixes-rxps (FUOTA-Fixes und RXPS)
   
 
     
@@ -2672,6 +2764,17 @@
     <span class="md-ellipsis">
       
         View or change this node's rx boosted gain mode (SX12xx and LR1110, v1.14.1+)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#rx-power-saving-rxps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RX power saving (RXPS)
       
     </span>
   </a>
@@ -3720,6 +3823,9 @@
 
 <h1 id="cli-commands">CLI Commands</h1>
 <p>This document provides an overview of CLI commands that can be sent to MeshCore Repeaters, Room Servers and Sensors.</p>
+<p><strong>Setters are strict (this fork).</strong> A <code>set</code> command for a number or on/off takes what stock takes with the same meaning and answers an error, without storing anything, for the rest: text that is not a number, an overflow, a value outside the range of the setting, and input that stock read differently from what was typed.
+Taken as in stock: <code>set tx 20.0</code> (20), <code>set repeat ON</code>, <code>On</code>, <code>1</code>, <code>true</code> (on; <code>OFF</code>, <code>0</code>, <code>false</code> are taken as off, where stock left repeat on), <code>set lat 5.35e1</code> (53.5), <code>set agc.reset.interval 5000</code> (limited to 1020, the reply shows the value), <code>powersaving status</code>.
+Refused: <code>set tx 20.5</code> (stock stored 20), <code>set tx 31</code> and <code>-10</code> (outside -9..30), <code>set lat 53,5</code> (stock read 53, use a decimal point), <code>set cad ON</code> and <code>set cad 1</code> (stock turned it off), <code>set multi.acks 2</code> (0 or 1), <code>set agc.reset.interval -5</code>, <code>powersaving ON</code>.</p>
 <h2 id="navigation">Navigation</h2>
 <ul>
 <li><a href="#operational">Operational</a></li>
@@ -3947,6 +4053,32 @@ Refer to the node's manual for the correct settings to use.
   - <code>state</code>: <code>on</code>|<code>off</code></p>
 <p><strong>Default:</strong> <code>on</code></p>
 <p><strong>Temporary Note:</strong> If you upgraded from an older version to 1.14.1 without erasing flash, this setting is <code>off</code> because of <a href="https://github.com/meshcore-dev/MeshCore/issues/2118">#2118</a></p>
+<hr />
+<h4 id="rx-power-saving-rxps">RX power saving (RXPS)</h4>
+<p><strong>Usage:</strong>
+- <code>get radio.rxps</code>
+- <code>set radio.rxps &lt;mode&gt;</code></p>
+<p><strong>Parameters:</strong>
+- <code>mode</code>:
+  - <code>off</code>: continuous receive. The stored level stays.
+  - <code>on</code>: duty cycle with the stored level and preamble.
+  - <code>conservative</code> (level 3), <code>balanced</code> (level 6), <code>max</code> (level 8): preset levels. <code>max preamble 16|32</code> sets the preamble too.
+  - <code>level &lt;1-8&gt; [preamble 16|32]</code>, or the level alone (<code>set radio.rxps 4</code>): level 1 listens longest and sleeps least, level 8 sleeps most.
+  - <code>&lt;rx_us&gt; &lt;sleep_us&gt;</code>: manual window and sleep time in microseconds. Accepted only if the periods fit the datasheet timer
+    rule at the current spreading factor and bandwidth, otherwise the reply is <code>ERROR: &lt;rx&gt; &lt;sleep&gt; is outside the datasheet timing, not allowed</code>.</p>
+<p><strong>Default:</strong> <code>off</code></p>
+<p><strong>Notes:</strong>
+- Supported on SX1262 and LR1110 boards. On other boards <code>get</code> shows <code>supported=no</code>. Boards with an STM32WL (Wio-E5 mini, Nucleo WL55) are built without RXPS, there the command is not found.
+- The radio sleeps between receive windows, so a packet with a preamble shorter than the windows needs can be missed. <code>catch=</code> in the <code>get</code> reply is the number of preamble symbols the node needs to hear. Compare it with the preamble your mesh uses (16 symbols is the MeshCore default).
+- A level is stored as a level, not as periods: the periods follow the radio parameters. After <code>set radio</code> to a spreading factor or bandwidth that the stored level does not fit, the reply says so and the repeater listens continuous after the reboot.
+- The setting survives a reboot (keys <code>rxps_*</code> in <code>/prefs.json</code>). Firmware without RXPS skips those keys.
+- Based on the RX duty cycle of the IoTThinks MeshCore PowerSaving firmware (Jarosław Domański, MIT).</p>
+<p><strong>Example:</strong></p>
+<pre><code>&gt; set radio.rxps balanced
+OK - on,level=6,preamble=16,rx=25313,sleep=11882
+&gt; set radio.rxps off
+OK - off,level=6,preamble=16,rx=25313,sleep=11882
+</code></pre>
 <hr />
 <h4 id="view-or-change-the-lora-fem-receive-path-gain-state-on-supported-boards">View or change the LoRa FEM receive-path gain state on supported boards</h4>
 <p><strong>Usage:</strong>
