@@ -222,6 +222,51 @@ TEST_F(RxpsPrefs, StoredLevelOrPreamblePastAByteNeverWrapsIntoAValidOne) {
   EXPECT_EQ(255, p.rxps.preamble);
 }
 
+// CommonCLI::sanitisePrefs calls sanitiseRxPowerSavingConfig after both loaders: what cannot be valid never arms
+TEST_F(RxpsPrefs, SanitiseAfterLoadKeepsValidConfigsAsTheyAre) {
+  for (const char* json : {"{radio:{rxps_en:1,rxps_level:6,rxps_preamble:16}}",
+                           "{radio:{rxps_en:1,rxps_level:8,rxps_preamble:32}}",
+                           "{radio:{rxps_en:1,rxps_level:0,rxps_rx_us:25313,rxps_sleep_us:11882}}",
+                           "{radio:{rxps_en:0,rxps_level:3}}"}) {
+    NodePrefs w, ref;
+    ASSERT_TRUE(load(w, json)) << json;
+    ref = w;
+    sanitiseRxPowerSavingConfig(&w.rxps);
+    EXPECT_EQ(ref.rxps.enabled, w.rxps.enabled) << json;
+    EXPECT_EQ(ref.rxps.level, w.rxps.level) << json;
+    EXPECT_EQ(ref.rxps.preamble, w.rxps.preamble) << json;
+    EXPECT_EQ(ref.rxps.rx_us, w.rxps.rx_us) << json;
+    EXPECT_EQ(ref.rxps.sleep_us, w.rxps.sleep_us) << json;
+  }
+}
+
+TEST_F(RxpsPrefs, SanitiseAfterLoadSwitchesOffWhatCannotBeValid) {
+  struct Case { const char* json; uint8_t level; };
+  for (const Case& c : {Case{"{radio:{rxps_en:1,rxps_level:9,rxps_preamble:16}}", RX_POWERSAVING_BALANCED_LEVEL},
+                        Case{"{radio:{rxps_en:1,rxps_level:255}}", RX_POWERSAVING_BALANCED_LEVEL},
+                        Case{"{radio:{rxps_en:1,rxps_level:65539}}", RX_POWERSAVING_BALANCED_LEVEL},   // wide: 255
+                        Case{"{radio:{rxps_en:1,rxps_level:0,rxps_rx_us:5,rxps_sleep_us:11882}}", 0},
+                        Case{"{radio:{rxps_en:1,rxps_level:0,rxps_rx_us:25313,rxps_sleep_us:99999999}}", 0}}) {
+    NodePrefs w;
+    ASSERT_TRUE(load(w, c.json)) << c.json;
+    sanitiseRxPowerSavingConfig(&w.rxps);
+    EXPECT_EQ(0, w.rxps.enabled) << c.json;
+    EXPECT_EQ(c.level, w.rxps.level) << c.json;
+    EXPECT_TRUE(isValidRxPowerSavingPeriod(w.rxps.rx_us)) << c.json;
+    EXPECT_TRUE(isValidRxPowerSavingPeriod(w.rxps.sleep_us)) << c.json;
+  }
+}
+
+TEST_F(RxpsPrefs, SanitiseAfterLoadFixesTheRestWithoutSwitchingOff) {
+  NodePrefs w;
+  ASSERT_TRUE(load(w, "{radio:{rxps_en:7,rxps_level:6,rxps_preamble:48,rxps_rx_us:5}}"));
+  sanitiseRxPowerSavingConfig(&w.rxps);
+  EXPECT_EQ(1, w.rxps.enabled);                                         // any non-zero is on, as in normalize
+  EXPECT_EQ(RX_POWERSAVING_PROFILE_PREAMBLE, w.rxps.preamble);          // unknown preamble: the safe profile
+  EXPECT_EQ(RX_POWERSAVING_DEFAULT_RX_US, w.rxps.rx_us);                // level 6 recomputes the periods anyway
+  EXPECT_TRUE(normalizeRxPowerSavingConfig(&w.rxps, kSf, kBw));
+}
+
 TEST_F(RxpsPrefs, LevelAndPreambleStillLoadEveryByteValueUnchanged) {
   for (int v = 0; v <= 255; v++) {
     char json[80];

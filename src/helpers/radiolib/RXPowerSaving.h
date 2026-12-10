@@ -260,6 +260,28 @@ inline float rxPowerSavingLevelCatch(uint8_t level, uint8_t preamble) {
 inline bool isValidRxPowerSavingPeriod(uint32_t us) {   // inline: RadioLibWrapper uses it in builds without the calculator (MC_NO_RXPS)
   return us >= RX_POWERSAVING_MIN_PERIOD_US && us <= RX_POWERSAVING_MAX_PERIOD_US;
 }
+/**
+ * \brief  Brings a loaded config into the valid ranges (CommonCLI::sanitisePrefs, both loaders). Inline: it must exist in
+ *         MC_NO_RXPS builds too, the prefs still carry the struct there.
+ * \details A value that cannot be valid is never repaired into one the operator did not ask for: a level past the last
+ *         protected one, or manual periods (level 0) outside the datasheet range, switch RXPS off. An unknown preamble
+ *         becomes the safe profile (as normalizeRxPowerSavingConfig does), a period outside the range becomes the default
+ *         (only read for level 0, recomputed from the level otherwise). Whether the timing fits SF/BW and the radio is still
+ *         decided by applyRxPowerSavingConfig at start.
+ */
+inline void sanitiseRxPowerSavingConfig(RxPowerSavingConfig* c) {
+  c->enabled = c->enabled ? 1 : 0;
+  if (c->level > RX_POWERSAVING_MAX_LEVEL) {
+    c->level = RX_POWERSAVING_BALANCED_LEVEL;
+    c->enabled = 0;
+  }
+  if (c->preamble != 0 && c->preamble != 16 && c->preamble != 32) c->preamble = RX_POWERSAVING_PROFILE_PREAMBLE;
+  if (!isValidRxPowerSavingPeriod(c->rx_us) || !isValidRxPowerSavingPeriod(c->sleep_us)) {
+    if (c->level == 0) c->enabled = 0;
+    if (!isValidRxPowerSavingPeriod(c->rx_us)) c->rx_us = RX_POWERSAVING_DEFAULT_RX_US;
+    if (!isValidRxPowerSavingPeriod(c->sleep_us)) c->sleep_us = RX_POWERSAVING_DEFAULT_SLEEP_US;
+  }
+}
 uint8_t rxPowerSavingPreambleForSF(uint8_t sf);
 bool isRxPowerSavingNumeric(const char* value);
 // capture_cost_symbols defaults to the SX126x figure so callers without a radio

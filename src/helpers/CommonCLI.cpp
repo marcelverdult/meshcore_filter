@@ -70,6 +70,7 @@ void CommonCLI::sanitisePrefs() {
   _prefs->radio_fem_rxgain = constrain(_prefs->radio_fem_rxgain, 0, 1); // boolean
   _prefs->radio_fem_txgain = constrain(_prefs->radio_fem_txgain, 0, 1); // boolean
   _prefs->cad_enabled = constrain(_prefs->cad_enabled, 0, 1); // boolean
+  sanitiseRxPowerSavingConfig(&_prefs->rxps);  // RXPS: same idea, a value that cannot be valid never arms
 }
 
 void CommonCLI::loadPrefs(FILESYSTEM* fs) {
